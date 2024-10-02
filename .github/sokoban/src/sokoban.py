@@ -51,9 +51,71 @@ def nivel_valido(cadena):
 
     return errores
 
-#def main():
+#Con este método lo que hago es crear las listas y llenarlas con los elemententos que haya
+def interpretacion(cadena):
+    nivel = cadena.split('\n')
+    filas = len(nivel)
+    columnas = max(len(row) for row in nivel)
 
-#main()
+    paredes = []
+    objetivos = []
+    jugador = None
+    cajas = []
+
+    for r, row in enumerate(nivel):
+        for c, char in enumerate(row):
+            if char == '#':
+                paredes.append((r, c))
+            elif char == '.':
+                objetivos.append((r, c))
+            elif char == '@':
+                jugador = (r, c)
+            elif char == '$':
+                cajas.append((r, c))
+            elif char == '*':
+                objetivos.append((r, c))
+                cajas.append((r, c))
+            elif char == '+':
+                objetivos.append((r, c))
+                jugador = (r, c)
+
+    return filas, columnas, paredes, objetivos, jugador, cajas
+
+#Este método lo que quiero que haga es que muestre la información que me piden en la tarea
+def informacion(cadena): 
+
+    valido = nivel_valido(cadena)
+
+    if valido:
+        for error in valido:
+            print(error)
+        return  
+
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+
+    print(f"ID:{generar_Id(jugador, cajas)}")
+    print(f"Rows:{filas}")
+    print(f"Colums:{columnas}")
+    print(f"Walls:{paredes}")
+    print(f"Targets:{objetivos}")
+    print(f"Player: {jugador}")
+    print(f"Boxes:{cajas}")
+
+def main():
+    # Nivel de la tarea1, aqui debo pensar una manera de que se pueda meter bajo terminal y que sea un txt también, para esta tarea sirve de esta forma
+    cadena = '''###########
+####  .#  #
+#### # $. #
+####  $#  #
+#@$.   ## #
+#   ###   #
+#   ###   #
+###########'''
+
+    
+    informacion(cadena)
+
+main()
 
 
 
