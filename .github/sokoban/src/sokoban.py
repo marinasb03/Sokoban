@@ -1,4 +1,5 @@
-# Tarea 1
+#Tarea 1
+#Me falta documentarlo como nos indican en campus virtual, y pensar en lo del archivo
 import hashlib
 
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '} # Carácteres válidos
@@ -36,10 +37,22 @@ def nivel_valido(cadena):
         
         if r == 0 or r == len(nivel) - 1:  # Fila superior e inferior
             if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
-                errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
-        else:  # Filas intermedias
+                # En vez saltar error, lo he cambiado para que se convierta en pared
+                nivel[r] = '#' * len(row.strip())
+        else:
+            # Verificamos las filas intermedias (extremos)
             if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
-                errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
+                # Añadir las paredes en los extremos
+                nivel[r] = f"#{row[1:-1]}#"
+
+                #Por si acaso no hace falta rellenarlo, y vale con saltar el error
+
+#        if r == 0 or r == len(nivel) - 1:  # Fila superior e inferior
+ #           if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
+  #              errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
+   #     else:  # Filas intermedias
+    #        if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
+     #           errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
 
     # Controlo que solo haya un jugador
     if ContJug != 1:
@@ -112,6 +125,19 @@ def main():
 #   ###   #
 ###########'''
 
+# prubeas a parte
+    #cadena= ''' #########   
+    ##   #   #
+    # #  #@#   #
+    # # 
+    # $#
+    # ## # # # #
+    #  #   #   #
+    #  ##   #  #
+    #  #  #    #
+    #  #.#
+    #  ####  ###
+    #     ####'''
     
     informacion(cadena)
 
