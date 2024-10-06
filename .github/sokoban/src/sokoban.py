@@ -26,8 +26,8 @@ caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '} # Carácteres válidos,
 #* hash MD5 en formato hexadecimal en mayúsculas.
 #*
 #* Argumentos de entrada: 
-#* - jugador: posición del jugador.
-#* - cajas : posición de las cajas.
+#* - posición del jugador.
+#* - posición de las cajas.
 #*
 #* Valor de retorno: 
 #* - El identificador único del nivel, generado usando el algoritmo MD5.
@@ -50,10 +50,10 @@ def generar_Id(jugador, cajas):
 #* esté cerrado con paredes, lo cual si no se cumple se autorellena para seguir con normalidad.
 #*
 #* Argumentos de entrada: 
-#* - cadena: La representación en texto del nivel de Sokoban.
+#* - La representación en texto del nivel de Sokoban, como cadena.
 #*
 #* Valor de retorno: 
-#* - lista: Lista de errores encontrados durante la validación. Si la lista está vacía, 
+#* - Lista de errores encontrados durante la validación. Si la lista está vacía, 
 #* el nivel es válido.
 #*
 #**********************************************************************/
@@ -124,11 +124,11 @@ def nivel_valido(cadena):
 #* la representación en texto en una lista de coordenadas para cada elemento.
 #*
 #* Argumentos de entrada: 
-#* - cadena: La representación en texto del nivel de Sokoban, con cada fila 
+#* - La representación en texto del nivel de Sokoban, con cada fila 
 #* separada por saltos de línea.
 #*
 #* Valor de retorno: 
-#* - tupla: Una tupla con los siguientes elementos:
+#* - Una lista con los siguientes elementos:
 #*   - filas (int): Número total de filas en el nivel.
 #*   - columnas (int): Número total de columnas en el nivel.
 #*   - paredes (list): Lista de tuplas con las coordenadas (fila, columna) de las paredes.
@@ -178,7 +178,7 @@ def interpretacion(cadena):
 #* procesar la información. Si el nivel es válido, imprime los detalles.
 #*
 #* Argumentos de entrada: 
-#* - cadena: La representación en texto del nivel de Sokoban, con cada fila 
+#* - La representación en texto del nivel de Sokoban, con cada fila 
 #* separada por saltos de línea.
 #*
 #* Valor de retorno: 
