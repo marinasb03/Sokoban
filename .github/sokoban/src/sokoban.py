@@ -1,7 +1,7 @@
 #/*********************************************************************
 #*
 #* Nombre de la clase: sokoban.py
-#* Nombre del/los autores: Marina
+#* Nombre del/los autores: Marina Sobrino Blanco
 #* Fecha de creación/lanzamiento: 01/10/2024
 #* Versión de la clase: 1.0
 #*
