@@ -233,7 +233,7 @@ def main():
 #   ###   #
 ###########'''
 
-# prubeas a parte
+# prueba que hago con otro nivel
     #cadena= ''' #########   
     ##   #   #
     # #  #@#   #
