@@ -12,6 +12,7 @@
 #* del nivel y mostrar la información.
 #*
 #**********************************************************************/
+import os
 import hashlib
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '} # Carácteres válidos, es una cadena con los carácteres que se permiten en el tablero de sokoban
 
