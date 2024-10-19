@@ -7,14 +7,15 @@
 #*
 #* Descripción de la clase: 
 #* Esta clase proporciona las funcionalidades necesarias para validar y analizar 
-#* niveles del juego Sokoban. Incluye los métodos para verificar que un nivel es válido, 
-#* generar un identificador único para el estado del nivel, interpretar los elementos 
-#* del nivel y mostrar la información.
+#* niveles del juego Sokoban.
 #*
 #**********************************************************************/
-import os
+
+import sys
 import hashlib
-caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '} # Carácteres válidos, es una cadena con los carácteres que se permiten en el tablero de sokoban
+
+# Caracteres válidos para el tablero
+caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
 
 #/*********************************************************************
 #*
@@ -36,9 +37,9 @@ caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '} # Carácteres válidos,
 #**********************************************************************/
 
 def generar_Id(jugador, cajas):
-    cajas_ordenadas = sorted(cajas) #con la función sorted, ordeno las cajas según la posición
-    estado = f"({jugador[0]},{jugador[1]}){cajas_ordenadas}" #creo la cadena que representa el estado (posición jugador y cajas)
-    return hashlib.md5(estado.encode()).hexdigest().upper() #con haslib.md5 genero el identificador, encode lo convierte en bytes, hexdigest en hexadecimal y upper pone en mayúscula la cadena
+    cajas_ordenadas = sorted(cajas)  # Ordenar las cajas por posición
+    estado = f"({jugador[0]},{jugador[1]}){cajas_ordenadas}"  # Crear la cadena que representa el estado
+    return hashlib.md5(estado.encode()).hexdigest().upper()  # Generar el ID
 
 #/*********************************************************************
 #*
@@ -66,10 +67,13 @@ def nivel_valido(cadena):
     ContObj = 0
     errores = []
 
-    nivel = cadena.split('\n') #con split divido la cadena en partes
+    nivel = cadena.split('\n')
     
-    for r, row in enumerate(nivel): #bucle para comprobar que no hay carácteres extraños, y cerrar el perímetro si fuera necesario
-        for c, char in enumerate(row): #enumerate itera sobre todos los elementos
+    # Comprobar cada fila del nivel
+    for r, row in enumerate(nivel):
+        for c, char in enumerate(row):
+            if char == '\n':
+                continue
             if char not in caracteres_validos:
                 errores.append(f"Error: Carácter inválido '{char}' en la posición ({r}, {c})")
             if char == '@':
@@ -84,31 +88,21 @@ def nivel_valido(cadena):
             if char == '+':
                 ContJug += 1
                 ContObj += 1
-        
-        if r == 0 or r == len(nivel) - 1:  # Fila superior e inferior
+
+        # Cerrar el perímetro si no es una pared
+        if r == 0 or r == len(nivel) - 1:  # Filas superior e inferior
             if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
-                # En vez saltar error, lo he cambiado para que se convierta en pared
                 nivel[r] = '#' * len(row.strip())
         else:
-            # Verificamos las filas intermedias (extremos)
+            # Verificar extremos de filas intermedias
             if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
-                # Añadir las paredes en los extremos
                 nivel[r] = f"#{row[1:-1]}#"
 
-                #Por si acaso no hace falta rellenarlo, y vale con saltar el error
-
-#        if r == 0 or r == len(nivel) - 1:  # Fila superior e inferior
- #           if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
-  #              errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
-   #     else:  # Filas intermedias
-    #        if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
-     #           errores.append(f"Error: El perímetro no está cerrado en la fila {r}")
-
-    # Controlo que solo haya un jugador
+    # Verificar que solo haya un jugador
     if ContJug != 1:
         errores.append(f"Error: Debe haber exactamente 1 jugador. Hay {ContJug}")
 
-    # Controlo que el número de cajas sea igual al número de objetivos
+    # Verificar que el número de cajas sea igual al número de objetivos
     if ContCajas != ContObj:
         errores.append(f"Error: El número de cajas ({ContCajas}) no coincide con el número de objetivos ({ContObj})")
 
@@ -141,15 +135,16 @@ def nivel_valido(cadena):
 
 def interpretacion(cadena):
     nivel = cadena.split('\n')
-    filas = len(nivel) #con len saco el número de filas
-    columnas = max(len(row) for row in nivel) #con max y len saco el número máximo de columnas que alcanzan las filas
+    filas = len(nivel)  # Número de filas
+    columnas = max(len(row) for row in nivel)  # Número máximo de columnas
 
     paredes = []
     objetivos = []
     jugador = None
     cajas = []
 
-    for r, row in enumerate(nivel): #recorro el nivel y voy añadiendo los caracteres según sean
+    # Interpretar los caracteres en el nivel
+    for r, row in enumerate(nivel):
         for c, char in enumerate(row):
             if char == '#':
                 paredes.append((r, c))
@@ -189,17 +184,16 @@ def interpretacion(cadena):
 #**********************************************************************/
 
 def informacion(cadena): 
-
     valido = nivel_valido(cadena)
 
-    if valido: #recorre si hay algún error
+    if valido:  # Si hay errores, imprimirlos
         for error in valido:
             print(error)
         return  
 
-    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena) #añado la información con sus caracteres correspondientes
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)  # Obtener información del nivel
     
-    #Se imprime la información
+    # Imprimir la información
     print(f"ID:{generar_Id(jugador, cajas)}")
     print(f"Rows:{filas}")
     print(f"Colums:{columnas}")
@@ -216,16 +210,19 @@ def informacion(cadena):
 #* Este método es el punto de entrada principal del programa.
 #*
 #* Argumentos de entrada: 
-#* - No recibe argumentos.
+#* - Recibe los argumentos de la línea de comandos.
 #*
 #* Valor de retorno: 
-#* - Este método no devuelve ningún valor.
+#* -Devuelve dependiendo la tarea que se ejecute.
 #*
 #**********************************************************************/
 
-def main():
-    # Nivel de la tarea1, aqui debo pensar una manera de que se pueda meter bajo terminal y que sea un txt también, para esta tarea sirve de esta forma
-    cadena = '''###########
+def main(comando, nivel):
+
+    mapa = nivel.split('\n')
+    if comando == 'T1':
+    #debo de seguir pensando en una forma de como se pudee meter el nivel desde la temrinal sin que me de error
+        cadena = '''###########
 ####  .#  #
 #### # $. #
 ####  $#  #
@@ -234,24 +231,12 @@ def main():
 #   ###   #
 ###########'''
 
-# prueba que hago con otro nivel
-    #cadena= ''' #########   
-    ##   #   #
-    # #  #@#   #
-    # # 
-    # $#
-    # ## # # # #
-    #  #   #   #
-    #  ##   #  #
-    #  #  #    #
-    #  #.#
-    #  ####  ###
-    #     ####'''
-    
-    informacion(cadena)
 
-main()
-
-
-
+        informacion(cadena)
+   
+if __name__ == "__main__":
+    import sys
+    comando = sys.argv[1]  #Tarea
+    nivel = sys.argv[3]  # El nivel como cadena
+    main(comando, nivel)
 
