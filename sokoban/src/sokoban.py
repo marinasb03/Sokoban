@@ -221,17 +221,8 @@ def main(comando, nivel):
 
     mapa = nivel.split('\n')
     if comando == 'T1':
-    #debo de seguir pensando en una forma de como se pudee meter el nivel desde la temrinal sin que me de error
-        cadena = '''###########
-####  .#  #
-#### # $. #
-####  $#  #
-#@$.   ## #
-#   ###   #
-#   ###   #
-###########'''
-
-
+        
+        cadena = sys.argv[3].replace('\\n', '\n')
         informacion(cadena)
    
 if __name__ == "__main__":
