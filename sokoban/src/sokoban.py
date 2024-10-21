@@ -205,6 +205,7 @@ def informacion(cadena):
     print(f"Boxes:{cajas}")
 
 #TAREA 2
+# me falta documentarlo como en la otra tarea, pero esto pensando todavía cual es la forma correcta de esta tarea
 
 def generar_id_estado(mapa): #genero el id de los nuevos mapas
     return hashlib.md5(mapa.encode()).hexdigest().upper()
