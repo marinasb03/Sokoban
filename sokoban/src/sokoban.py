@@ -222,6 +222,8 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
         return mapa[fila][columna] != '#'
     return False
 
+
+#TENGO QUE BUSCAR LA FORMA DE COMO DIFERENCIAR LO DE CAJAS Y JUGADOR POR QUE ME SALEN REPETIDAS.
 def mover(mapa, direccion): #muevo el jugador y las cajas
     mapa = [list(fila) for fila in mapa]  # Convierto el mapa a lista de listas para modificarlo
     jugador_fila, jugador_columna = encontrar_jugador(mapa)
@@ -268,7 +270,7 @@ def mover(mapa, direccion): #muevo el jugador y las cajas
     return [''.join(fila) for fila in mapa]  # Volver a convertir a lista de strings
 
 def sucesores(mapa): #aqui genero los sucesores que es lo que me piden en la primera parte de esta tarea
-    acciones = ['u', 'r', 'd', 'l']
+    acciones = ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion)
@@ -298,7 +300,9 @@ def es_estado_objetivo(mapa): #con esto hago la segunda parte de la tarea, compr
 #*
 #**********************************************************************/
 
-def main(comando, nivel):
+
+# Este main era antes, llegue a la conclusión de que tengo q ejecutar la primera tarea  antes de la 2.
+def main2(comando, nivel):
 
     mapa = nivel.split('\n')
     if comando == 'T1':
@@ -319,9 +323,52 @@ def main(comando, nivel):
         else:
             print("FALSE")
 
+#if __name__ == "__main__":
+ #   import sys
+  #  comando = sys.argv[1]  #Tarea
+   # nivel = sys.argv[3]  # El nivel como cadena
+    #main(comando, nivel)
+
+def main(comando, nivel):
+    cadena = nivel.replace('\\n', '\n')
+    mapa = cadena.split('\n')
+
+    # Primero, ejecutar la Tarea 1 (interpretación del nivel)
+    errores = nivel_valido(cadena)
+    
+    if errores:
+        # Si el nivel tiene errores, mostrarlos y no continuar
+        for error in errores:
+            print(error)
+        return
+
+    # Obtener la información del nivel usando las funciones de la Tarea 1
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+    id_nivel = generar_Id(jugador, cajas)  # Generar el ID del nivel basado en el jugador y las cajas
+    
+    if comando == 'T1':
+        # Tarea 1: mostrar la información del nivel
+        informacion(cadena)
+    
+    elif comando == 'T2S':
+        # Tarea 2: generar sucesores y mostrarlos
+        #id_estado_inicial = generar_id_estado(nivel)  # Generar ID del estado inicial del mapa
+        print(f'ID:{id_nivel}')  # Usar el ID del nivel generado por Tarea 1
+        
+        # Generar y mostrar los sucesores
+        lista_sucesores = sucesores(mapa)
+        for suc in lista_sucesores:
+            print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
+    
+    elif comando == 'T2T':
+        # Tarea 2: verificar si es un estado objetivo
+        if es_estado_objetivo(mapa):
+            print("TRUE")
+        else:
+            print("FALSE")
+
 if __name__ == "__main__":
     import sys
-    comando = sys.argv[1]  #Tarea
+    comando = sys.argv[1]  # Tarea (T1, T2S, T2T)
     nivel = sys.argv[3]  # El nivel como cadena
     main(comando, nivel)
-
