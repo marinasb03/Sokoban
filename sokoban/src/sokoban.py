@@ -198,7 +198,7 @@ def informacion(cadena):
     # Imprimir la información
     print(f"ID:{generar_Id(jugador, cajas)}")
     print(f"Rows:{filas}")
-    print(f"Colums:{columnas}")
+    print(f"Columns:{columnas}")
     print(f"Walls:{paredes}")
     print(f"Targets:{objetivos}")
     print(f"Player: {jugador}")
@@ -206,7 +206,7 @@ def informacion(cadena):
 
 #TAREA 2
 # me falta documentarlo como en la otra tarea, pero esto pensando todavía cual es la forma correcta de esta tarea
-
+# debo pensar por que me da error, si en vez de con una lista tendría q hacerlo con un bucle q acabara o yo que se
 def generar_id_estado(mapa): #genero el id de los nuevos mapas
     return hashlib.md5(mapa.encode()).hexdigest().upper()
 
@@ -222,39 +222,44 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
         return mapa[fila][columna] != '#'
     return False
 
-
-#TENGO QUE BUSCAR LA FORMA DE COMO DIFERENCIAR LO DE CAJAS Y JUGADOR POR QUE ME SALEN REPETIDAS.
-def mover(mapa, direccion): #muevo el jugador y las cajas
-    mapa = [list(fila) for fila in mapa]  # Convierto el mapa a lista de listas para modificarlo
+def mover(mapa, direccion):  
+    mapa = [list(fila) for fila in mapa]  
     jugador_fila, jugador_columna = encontrar_jugador(mapa)
+    
     direccion_movimiento = {
         'u': (-1, 0), 'd': (1, 0),
-        'l': (0, -1), 'r': (0, 1)
+        'l': (0, -1), 'r': (0, 1),
+        'U': (-1, 0), 'D': (1, 0),
+        'L': (0, -1), 'R': (0, 1),
     }
     
-    df, dc = direccion_movimiento[direccion.lower()]
+    df, dc = direccion_movimiento[direccion]
     nueva_fila = jugador_fila + df
     nueva_columna = jugador_columna + dc
-    
-    # Compruebo si el movimiento es válido
-    if es_posicion_valida(mapa, nueva_fila, nueva_columna):
-        # Movimientos del jugador sin caja
-        if mapa[nueva_fila][nueva_columna] == ' ' or mapa[nueva_fila][nueva_columna] == '.':
-            # Actualiza posiciones
-            if mapa[jugador_fila][jugador_columna] == '@':
-                mapa[jugador_fila][jugador_columna] = ' '
-            elif mapa[jugador_fila][jugador_columna] == '+':
-                mapa[jugador_fila][jugador_columna] = '.'
-            if mapa[nueva_fila][nueva_columna] == '.':
-                mapa[nueva_fila][nueva_columna] = '+'
-            else:
-                mapa[nueva_fila][nueva_columna] = '@'
-        # Movimientos con caja
-        elif mapa[nueva_fila][nueva_columna] == '$' or mapa[nueva_fila][nueva_columna] == '*':
+
+   
+    if direccion.islower():  
+       
+        if es_posicion_valida(mapa, nueva_fila, nueva_columna):
+            
+            if mapa[nueva_fila][nueva_columna] == ' ' or mapa[nueva_fila][nueva_columna] == '.':
+                # Actualiza posiciones
+                if mapa[jugador_fila][jugador_columna] == '@':
+                    mapa[jugador_fila][jugador_columna] = ' '
+                elif mapa[jugador_fila][jugador_columna] == '+':
+                    mapa[jugador_fila][jugador_columna] = '.'
+                if mapa[nueva_fila][nueva_columna] == '.':
+                    mapa[nueva_fila][nueva_columna] = '+'
+                else:
+                    mapa[nueva_fila][nueva_columna] = '@'
+
+    elif direccion.isupper():  
+
+        if es_posicion_valida(mapa, nueva_fila, nueva_columna) and (mapa[nueva_fila][nueva_columna] == '$' or mapa[nueva_fila][nueva_columna] == '*'):
             nueva_fila_caja = nueva_fila + df
             nueva_columna_caja = nueva_columna + dc
             if es_posicion_valida(mapa, nueva_fila_caja, nueva_columna_caja) and (mapa[nueva_fila_caja][nueva_columna_caja] == ' ' or mapa[nueva_fila_caja][nueva_columna_caja] == '.'):
-                # Mover la caja
+                
                 if mapa[jugador_fila][jugador_columna] == '@':
                     mapa[jugador_fila][jugador_columna] = ' '
                 elif mapa[jugador_fila][jugador_columna] == '+':
@@ -267,21 +272,22 @@ def mover(mapa, direccion): #muevo el jugador y las cajas
                     mapa[nueva_fila_caja][nueva_columna_caja] = '*'
                 else:
                     mapa[nueva_fila_caja][nueva_columna_caja] = '$'
-    return [''.join(fila) for fila in mapa]  # Volver a convertir a lista de strings
+                
+    return [''.join(fila) for fila in mapa]  
 
-def sucesores(mapa): #aqui genero los sucesores que es lo que me piden en la primera parte de esta tarea
-    acciones = ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']
+def sucesores(mapa):
+    acciones = ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion)
-        if nuevo_mapa != mapa:  # Si hubo algún cambio
+        if nuevo_mapa != mapa:  
             id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
     return sucesores
 
-def es_estado_objetivo(mapa): #con esto hago la segunda parte de la tarea, compruebo si el estado metido es objetivo o no
+def es_estado_objetivo(mapa): 
     for fila in mapa:
-        if '$' in fila:  # Si hay alguna caja fuera de objetivo
+        if '$' in fila:  
             return False
     return True
 
@@ -300,68 +306,31 @@ def es_estado_objetivo(mapa): #con esto hago la segunda parte de la tarea, compr
 #*
 #**********************************************************************/
 
-
-# Este main era antes, llegue a la conclusión de que tengo q ejecutar la primera tarea  antes de la 2.
-def main2(comando, nivel):
-
-    mapa = nivel.split('\n')
-    if comando == 'T1':
-        
-        cadena = sys.argv[3].replace('\\n', '\n')
-        informacion(cadena)
-    
-    elif comando == 'T2S':
-        id_estado_inicial = generar_id_estado(nivel)
-        print(f'ID:{id_estado_inicial}')
-        lista_sucesores = sucesores(mapa)
-        for suc in lista_sucesores:
-            print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
-    
-    elif comando == 'T2T':
-        if es_estado_objetivo(mapa):
-            print("TRUE")
-        else:
-            print("FALSE")
-
-#if __name__ == "__main__":
- #   import sys
-  #  comando = sys.argv[1]  #Tarea
-   # nivel = sys.argv[3]  # El nivel como cadena
-    #main(comando, nivel)
-
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
 
-    # Primero, ejecutar la Tarea 1 (interpretación del nivel)
     errores = nivel_valido(cadena)
     
     if errores:
-        # Si el nivel tiene errores, mostrarlos y no continuar
         for error in errores:
             print(error)
         return
 
-    # Obtener la información del nivel usando las funciones de la Tarea 1
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
-    id_nivel = generar_Id(jugador, cajas)  # Generar el ID del nivel basado en el jugador y las cajas
+    id_nivel = generar_Id(jugador, cajas)  
     
     if comando == 'T1':
-        # Tarea 1: mostrar la información del nivel
         informacion(cadena)
     
     elif comando == 'T2S':
-        # Tarea 2: generar sucesores y mostrarlos
-        #id_estado_inicial = generar_id_estado(nivel)  # Generar ID del estado inicial del mapa
-        print(f'ID:{id_nivel}')  # Usar el ID del nivel generado por Tarea 1
-        
-        # Generar y mostrar los sucesores
+        print(f'ID:{id_nivel}') 
+    
         lista_sucesores = sucesores(mapa)
         for suc in lista_sucesores:
             print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
     
     elif comando == 'T2T':
-        # Tarea 2: verificar si es un estado objetivo
         if es_estado_objetivo(mapa):
             print("TRUE")
         else:
@@ -369,6 +338,6 @@ def main(comando, nivel):
 
 if __name__ == "__main__":
     import sys
-    comando = sys.argv[1]  # Tarea (T1, T2S, T2T)
-    nivel = sys.argv[3]  # El nivel como cadena
+    comando = sys.argv[1]
+    nivel = sys.argv[3] 
     main(comando, nivel)
