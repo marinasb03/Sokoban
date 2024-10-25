@@ -432,13 +432,14 @@ def main(comando, nivel):
             print(error)
         return
 
-    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
-    id_nivel = generar_Id(jugador, cajas)  
-    
+   
     if comando == 'T1':
         informacion(cadena)
     
     elif comando == 'T2S':
+        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+        id_nivel = generar_Id(jugador, cajas)  
+    
         print(f'ID:{id_nivel}') 
     
         lista_sucesores = sucesores(mapa)
