@@ -206,9 +206,44 @@ def informacion(cadena):
 
 #TAREA 2
 # me falta documentarlo como en la otra tarea, pero esto pensando todavía cual es la forma correcta de esta tarea
-# debo pensar por que me da error, si en vez de con una lista tendría q hacerlo con un bucle q acabara o yo que se
-def generar_id_estado(mapa): #genero el id de los nuevos mapas
+
+#/*********************************************************************
+#*
+#* Nombre del método: generar_id_estado
+#*
+#* Descripción del método: 
+#* Este método genera un identificador único de estado actual, utilizando un hash MD5 de la representación en texto 
+#* del estado y devolviendo el resultado en hexadecimal y en mayúsculas.
+#*
+#* Argumentos de entrada: 
+#* - Una cadena de texto que representa el estado actual de Sokoban.
+#*
+#* Valor de retorno: 
+#* - El identificador único del estado, generado mediante el 
+#* algoritmo MD5.
+#*
+#**********************************************************************/
+
+def generar_id_estado(mapa): #genero el id de los nuevos estados
     return hashlib.md5(mapa.encode()).hexdigest().upper()
+
+#/*********************************************************************
+#*
+#* Nombre del método: encontrar_jugador
+#*
+#* Descripción del método: 
+#* Este método busca la posición del jugador, 
+#* Recorre el estado y devuelve las coordenadas del jugador cuando lo 
+#* encuentra, ya sea que esté sobre un objetivo ('+') o no ('@').
+#*
+#* Argumentos de entrada: 
+#* - Lista de cadenas, donde cada cadena representa una fila del estado.
+#*
+#* Valor de retorno: 
+#* - Las coordenadas (fila, columna) del jugador. Si el jugador 
+#* no está presente, devuelve None.
+#*
+#**********************************************************************/
 
 def encontrar_jugador(mapa): #encuentro el jugar, debo pensar si esto lo tengo que realizar asi o debo de hacerlo de la tarea 1
     for fila, linea in enumerate(mapa):
@@ -217,10 +252,53 @@ def encontrar_jugador(mapa): #encuentro el jugar, debo pensar si esto lo tengo q
                 return fila, columna
     return None
 
+#/*********************************************************************
+#*
+#* Nombre del método: es_posicion_valida
+#*
+#* Descripción del método: 
+#* Este método verifica si una posición dada dentro del mapa es válida para 
+#* que el jugador o una caja se muevan hacia ella. La posición es válida si 
+#* está dentro de los límites del mapa y no contiene una pared ('#').
+#*
+#* Argumentos de entrada: 
+#* - Lista de cadenas que representan el mapa de Sokoban.
+#* - Índice de la fila de la posición a verificar.
+#* - Índice de la columna de la posición a verificar.
+#*
+#* Valor de retorno: 
+#* - True si la posición es válida, es decir, no contiene una pared y está 
+#* dentro de los límites del mapa; de lo contrario, False.
+#*
+#**********************************************************************/
+
 def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
     if 0 <= fila < len(mapa) and 0 <= columna < len(mapa[0]):
         return mapa[fila][columna] != '#'
     return False
+
+#/*********************************************************************
+#*
+#* Nombre del método: mover
+#*
+#* Descripción del método: 
+#* Este método mueve el jugador en una dirección dada en el mapa de Sokoban. 
+#* Si el movimiento incluye una caja, también se verifica y desplaza la caja 
+#* a la posición correspondiente, siempre que sea una posición válida. La 
+#* dirección de movimiento es especificada por un carácter en minúscula (solo 
+#* mueve al jugador) o en mayúscula (mueve al jugador y una caja).
+#*
+#* Argumentos de entrada: 
+#* - Lista de cadenas que representan el mapa de Sokoban.
+#* - Caracter que representa la dirección ('u', 'd', 'l', 'r' 
+#* en minúscula para mover solo el jugador y 'U', 'D', 'L', 'R' en mayúscula 
+#* para mover jugador y caja).
+#*
+#* Valor de retorno: 
+#* - Un nuevo mapa de Sokoban representado como una lista de cadenas con las 
+#* posiciones actualizadas tras el movimiento.
+#*
+#**********************************************************************/
 
 def mover(mapa, direccion):  
     mapa = [list(fila) for fila in mapa]  
@@ -275,15 +353,53 @@ def mover(mapa, direccion):
                 
     return [''.join(fila) for fila in mapa]  
 
+#/*********************************************************************
+#*
+#* Nombre del método: sucesores
+#*
+#* Descripción del método: 
+#* Este método genera los sucesores posibles del estado actual del mapa. Para 
+#* cada posible dirección de movimiento, calcula un nuevo mapa y genera su 
+#* identificador. Los sucesores se devuelven en forma de lista, donde cada 
+#* sucesor incluye la dirección de movimiento, el id del nuevo estado, y el 
+#* costo del movimiento.
+#*
+#* Argumentos de entrada: 
+#* - Lista de cadenas que representan el mapa de Sokoban.
+#*
+#* Valor de retorno: 
+#* - Lista de sucesores, donde cada sucesor es una lista con la dirección 
+#* de movimiento (carácter), el id del estado sucesor, y el costo del 
+#* movimiento (valor 1).
+#*
+#**********************************************************************/
+
 def sucesores(mapa):
     acciones = ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion)
-        if nuevo_mapa != mapa:  
+        if nuevo_mapa != mapa: 
             id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
     return sucesores
+
+#/*********************************************************************
+#*
+#* Nombre del método: es_estado_objetivo
+#*
+#* Descripción del método: 
+#* Este método determina si el estado actual del mapa de Sokoban es un estado 
+#* objetivo. Un estado es objetivo si no contiene cajas ('$', cajas no en 
+#* objetivos). Devuelve True si todas las cajas están sobre los objetivos.
+#*
+#* Argumentos de entrada: 
+#* - Lista de cadenas que representan el mapa de Sokoban.
+#*
+#* Valor de retorno: 
+#* - True si el mapa está en estado objetivo, de lo contrario False.
+#*
+#**********************************************************************/
 
 def es_estado_objetivo(mapa): 
     for fila in mapa:
