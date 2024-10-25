@@ -39,8 +39,10 @@ caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
 #**********************************************************************/
 
 def generar_Id(jugador, cajas):
-    cajas_ordenadas = sorted(cajas)  # Ordenar las cajas por posición
-    estado = f"({jugador[0]},{jugador[1]}){cajas_ordenadas}"  # Crear la cadena que representa el estado
+    cajas_ordenadas = sorted(cajas) # Ordenar las cajas por posición
+    cajas_cadena = f"[{','.join(f'({c[0]},{c[1]})' for c in cajas_ordenadas)}]"
+    # Crear la cadena que representa el estado
+    estado = f"({jugador[0]},{jugador[1]}){cajas_cadena}"
     return hashlib.md5(estado.encode()).hexdigest().upper()  # Generar el ID
 
 #/*********************************************************************
@@ -186,6 +188,9 @@ def interpretacion(cadena):
 #**********************************************************************/
 
 def informacion(cadena): 
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)  # Obtener información del nivel
+    
+    identificador=generar_Id(jugador, cajas)
     valido = nivel_valido(cadena)
 
     if valido:  # Si hay errores, imprimirlos
@@ -193,10 +198,10 @@ def informacion(cadena):
             print(error)
         return  
 
-    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)  # Obtener información del nivel
-    
+   
     # Imprimir la información
-    print(f"ID:{generar_Id(jugador, cajas)}")
+    #print(f"ID:{generar_Id(jugador, cajas)}")
+    print(f"ID:{identificador}")
     print(f"Rows:{filas}")
     print(f"Columns:{columnas}")
     print(f"Walls:{paredes}")
@@ -430,7 +435,7 @@ def main(comando, nivel):
    
     if comando == 'T1':
         informacion(cadena)
-    
+
     elif comando == 'T2S':
         errores = nivel_valido(cadena)
     
