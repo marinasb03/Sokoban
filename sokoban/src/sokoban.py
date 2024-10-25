@@ -425,18 +425,19 @@ def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
 
-    errores = nivel_valido(cadena)
     
-    if errores:
-        for error in errores:
-            print(error)
-        return
 
    
     if comando == 'T1':
         informacion(cadena)
     
     elif comando == 'T2S':
+        errores = nivel_valido(cadena)
+    
+        if errores:
+            for error in errores:
+                print(error)
+            return
         filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
         id_nivel = generar_Id(jugador, cajas)  
     
