@@ -41,7 +41,6 @@ caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
 def generar_Id(jugador, cajas):
     cajas_ordenadas = sorted(cajas) # Ordenar las cajas por posición
     cajas_cadena = f"[{','.join(f'({c[0]},{c[1]})' for c in cajas_ordenadas)}]"
-    # Crear la cadena que representa el estado
     estado = f"({jugador[0]},{jugador[1]}){cajas_cadena}"
     return hashlib.md5(estado.encode()).hexdigest().upper()  # Generar el ID
 
@@ -384,7 +383,10 @@ def sucesores(mapa):
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion)
         if nuevo_mapa != mapa: 
-            id_estado = generar_id_estado(''.join(nuevo_mapa))
+            mapa_cadena = '\n'.join([''.join(fila) for fila in nuevo_mapa])
+            filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(mapa_cadena)
+            id_estado = generar_Id(jugador, cajas)
+            #id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
     return sucesores
 
