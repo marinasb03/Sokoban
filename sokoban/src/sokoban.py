@@ -208,6 +208,7 @@ def informacion(cadena):
     print(f"Player: {jugador}")
     print(f"Boxes:{cajas}")
 
+
 #TAREA 2
 
 #/*********************************************************************
@@ -427,32 +428,41 @@ def es_estado_objetivo(mapa):
 #* -Devuelve dependiendo la tarea que se ejecute.
 #*
 #**********************************************************************/
+def representacion_estados(cadena):
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+    identificador=generar_Id(jugador, cajas)
+    valido = nivel_valido(cadena)
+
+    if valido:  # Si hay errores, imprimirlos
+        for error in valido:
+            print(error)
+        return  
+    
+    print(f'ID:{identificador}') 
 
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
 
-    
-
-   
     if comando == 'T1':
         informacion(cadena)
 
     elif comando == 'T2S':
-        errores = nivel_valido(cadena)
+        #errores = nivel_valido(cadena)
     
-        if errores:
-            for error in errores:
-                print(error)
-            return
-        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
-        id_nivel = generar_Id(jugador, cajas)  
+        #if errores:
+         #   for error in errores:
+          #      print(error)
+           # return
+
+        #filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+       # id_nivel = generar_id_estado(cadena)  
     
-        print(f'ID:{id_nivel}') 
+        representacion_estados(cadena)
     
-        lista_sucesores = sucesores(mapa)
-        for suc in lista_sucesores:
-            print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
+        #lista_sucesores = sucesores(mapa)
+        #for suc in lista_sucesores:
+         #   print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
     
     elif comando == 'T2T':
         if es_estado_objetivo(mapa):
