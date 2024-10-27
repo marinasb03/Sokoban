@@ -304,9 +304,9 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
 #*
 #**********************************************************************/
 
-def mover(mapa, direccion):  
+def mover(mapa, direccion, jugador_Ini):  
     mapa = [list(fila) for fila in mapa]  
-    jugador_fila, jugador_columna = encontrar_jugador(mapa)
+    jugador_fila, jugador_columna = jugador_Ini
     
     direccion_movimiento = {
         'u': (-1, 0), 'd': (1, 0),
@@ -378,17 +378,18 @@ def mover(mapa, direccion):
 #*
 #**********************************************************************/
 
-def sucesores(mapa):
+def sucesores(mapa, jugador_Ini):
     acciones = ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']
     sucesores = []
     for accion in acciones:
-        nuevo_mapa = mover(mapa, accion)
+        nuevo_mapa = mover(mapa, accion, jugador_Ini)
         if nuevo_mapa != mapa: 
             mapa_cadena = '\n'.join([''.join(fila) for fila in nuevo_mapa])
             filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(mapa_cadena)
             id_estado = generar_Id(jugador, cajas)
             #id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
+            jugador_Ini=jugador
     return sucesores
 
 #/*********************************************************************
@@ -428,17 +429,12 @@ def es_estado_objetivo(mapa):
 #* -Devuelve dependiendo la tarea que se ejecute.
 #*
 #**********************************************************************/
-def representacion_estados(cadena):
+def representacion_estados(cadena, mapa):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
     identificador=generar_Id(jugador, cajas)
-    valido = nivel_valido(cadena)
-
-    if valido:  # Si hay errores, imprimirlos
-        for error in valido:
-            print(error)
-        return  
     
     print(f'ID:{identificador}') 
+    sucesores(mapa,jugador)
 
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
@@ -458,7 +454,7 @@ def main(comando, nivel):
         #filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
        # id_nivel = generar_id_estado(cadena)  
     
-        representacion_estados(cadena)
+        representacion_estados(cadena, mapa)
     
         #lista_sucesores = sucesores(mapa)
         #for suc in lista_sucesores:
