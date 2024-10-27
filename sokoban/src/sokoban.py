@@ -434,7 +434,12 @@ def representacion_estados(cadena, mapa):
     identificador=generar_Id(jugador, cajas)
     
     print(f'ID:{identificador}') 
-    sucesores(mapa,jugador)
+#    sucesores(mapa,jugador)
+
+    lista_sucesores = sucesores(mapa,jugador)
+
+    for suc in lista_sucesores:
+           print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
