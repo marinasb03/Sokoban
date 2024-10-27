@@ -383,13 +383,13 @@ def sucesores(mapa, jugador_Ini):
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion, jugador_Ini)
+        
         if nuevo_mapa != mapa: 
             mapa_cadena = '\n'.join([''.join(fila) for fila in nuevo_mapa])
             filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(mapa_cadena)
             id_estado = generar_Id(jugador, cajas)
             #id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
-            jugador_Ini=jugador
     return sucesores
 
 #/*********************************************************************
@@ -439,7 +439,7 @@ def representacion_estados(cadena, mapa):
     lista_sucesores = sucesores(mapa,jugador)
 
     for suc in lista_sucesores:
-           print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
+        print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
@@ -448,22 +448,8 @@ def main(comando, nivel):
     if comando == 'T1':
         informacion(cadena)
 
-    elif comando == 'T2S':
-        #errores = nivel_valido(cadena)
-    
-        #if errores:
-         #   for error in errores:
-          #      print(error)
-           # return
-
-        #filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
-       # id_nivel = generar_id_estado(cadena)  
-    
+    elif comando == 'T2S': 
         representacion_estados(cadena, mapa)
-    
-        #lista_sucesores = sucesores(mapa)
-        #for suc in lista_sucesores:
-         #   print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
     
     elif comando == 'T2T':
         if es_estado_objetivo(mapa):
@@ -476,3 +462,4 @@ if __name__ == "__main__":
     comando = sys.argv[1]
     nivel = sys.argv[3] 
     main(comando, nivel)
+
