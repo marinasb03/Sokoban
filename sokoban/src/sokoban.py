@@ -213,51 +213,6 @@ def informacion(cadena):
 
 #/*********************************************************************
 #*
-#* Nombre del método: generar_id_estado
-#*
-#* Descripción del método: 
-#* Este método genera un identificador único de estado actual, utilizando un hash MD5 de la representación en texto 
-#* del estado y devolviendo el resultado en hexadecimal y en mayúsculas.
-#*
-#* Argumentos de entrada: 
-#* - Una cadena de texto que representa el estado actual de Sokoban.
-#*
-#* Valor de retorno: 
-#* - El identificador único del estado, generado mediante el 
-#* algoritmo MD5.
-#*
-#**********************************************************************/
-
-def generar_id_estado(mapa): #genero el id de los nuevos estados
-    return hashlib.md5(mapa.encode()).hexdigest().upper()
-
-#/*********************************************************************
-#*
-#* Nombre del método: encontrar_jugador
-#*
-#* Descripción del método: 
-#* Este método busca la posición del jugador, 
-#* Recorre el estado y devuelve las coordenadas del jugador cuando lo 
-#* encuentra, ya sea que esté sobre un objetivo ('+') o no ('@').
-#*
-#* Argumentos de entrada: 
-#* - Lista de cadenas, donde cada cadena representa una fila del estado.
-#*
-#* Valor de retorno: 
-#* - Las coordenadas (fila, columna) del jugador. Si el jugador 
-#* no está presente, devuelve None.
-#*
-#**********************************************************************/
-
-def encontrar_jugador(mapa): #encuentro el jugar, debo pensar si esto lo tengo que realizar asi o debo de hacerlo de la tarea 1
-    for fila, linea in enumerate(mapa):
-        for columna, celda in enumerate(linea):
-            if celda == '@' or celda == '+':  # + es jugador sobre objetivo
-                return fila, columna
-    return None
-
-#/*********************************************************************
-#*
 #* Nombre del método: es_posicion_valida
 #*
 #* Descripción del método: 
@@ -304,9 +259,9 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
 #*
 #**********************************************************************/
 
-def mover(mapa, direccion, jugador_Ini):  
+def mover(mapa, direccion, jugador): 
     mapa = [list(fila) for fila in mapa]  
-    jugador_fila, jugador_columna = jugador_Ini
+    jugador_fila, jugador_columna = jugador
     
     direccion_movimiento = {
         'u': (-1, 0), 'd': (1, 0),
@@ -354,7 +309,7 @@ def mover(mapa, direccion, jugador_Ini):
                     mapa[nueva_fila_caja][nueva_columna_caja] = '*'
                 else:
                     mapa[nueva_fila_caja][nueva_columna_caja] = '$'
-                
+
     return [''.join(fila) for fila in mapa]  
 
 #/*********************************************************************
