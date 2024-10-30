@@ -225,48 +225,22 @@ def informacion(cadena):
 
 #TAREA 2
 
-#/*********************************************************************
-#*
-#* Nombre del método: es_posicion_valida
-#*
-#* Descripción del método: 
-#* Este método verifica si una posición dada dentro del mapa es válida para 
-#* que el jugador o una caja se muevan hacia ella. La posición es válida si 
-#* está dentro de los límites del mapa y no contiene una pared ('#').
-#*
-#* Argumentos de entrada: 
-#* - Lista de cadenas que representan el mapa de Sokoban.
-#* - Índice de la fila de la posición a verificar.
-#* - Índice de la columna de la posición a verificar.
-#*
-#* Valor de retorno: 
-#* - True si la posición es válida, es decir, no contiene una pared y está 
-#* dentro de los límites del mapa; de lo contrario, False.
-#*
-#**********************************************************************/
-
-def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
-    
-    if 0 <= fila < len(mapa) and 0 <= columna < len(mapa[0]):
-        return mapa[fila][columna] != '#'
-    return False
-
-#/*********************************************************************
+#/********************************************************************* 
 #*
 #* Nombre del método: mover
 #*
 #* Descripción del método: 
-#* Este método mueve el jugador en una dirección dada en el mapa de Sokoban. 
-#* Si el movimiento incluye una caja, también se verifica y desplaza la caja 
+#* Este método mueve al jugador en una dirección dada en el mapa de Sokoban. 
+#* Si el movimiento incluye una caja, se verifica y se desplaza la caja 
 #* a la posición correspondiente, siempre que sea una posición válida. La 
-#* dirección de movimiento es especificada por un carácter en minúscula (solo 
-#* mueve al jugador) o en mayúscula (mueve al jugador y una caja).
+#* dirección de movimiento se especifica mediante un carácter en minúscula 
+#* (que solo mueve al jugador) o en mayúscula (que mueve al jugador y una caja).
 #*
 #* Argumentos de entrada: 
 #* - Lista de cadenas que representan el mapa de Sokoban.
-#* - Caracter que representa la dirección ('u', 'd', 'l', 'r' 
-#* en minúscula para mover solo el jugador y 'U', 'D', 'L', 'R' en mayúscula 
-#* para mover jugador y caja).
+#* - Carácter que representa la dirección ('u', 'd', 'l', 'r' 
+#* en minúscula para mover solo al jugador, y 'U', 'D', 'L', 'R' en mayúscula 
+#* para mover al jugador y la caja).
 #*
 #* Valor de retorno: 
 #* - Un nuevo mapa de Sokoban representado como una lista de cadenas con las 
@@ -274,7 +248,6 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
 #*
 #**********************************************************************/
 def mover(mapa, direccion, jugador):
-    # Crear una copia del mapa inicial para trabajar
     mapa_copia = [list(fila) for fila in mapa]
     jugador_fila, jugador_columna = jugador
 
@@ -289,10 +262,10 @@ def mover(mapa, direccion, jugador):
     nueva_fila = jugador_fila + df
     nueva_columna = jugador_columna + dc
 
-    # Verificar si se puede mover
-    if direccion.islower():  # Movimiento del jugador
-        if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  # Espacio vacío o objetivo
-            # Actualizar posición del jugador
+    
+    if direccion.islower():  
+        if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  
+
             if mapa_copia[jugador_fila][jugador_columna] == '@':
                 mapa_copia[jugador_fila][jugador_columna] = ' '
             else:
@@ -300,13 +273,13 @@ def mover(mapa, direccion, jugador):
 
             mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == ' ' else '+'
 
-    elif direccion.isupper():  # Movimiento que involucra una caja
-        if mapa_copia[nueva_fila][nueva_columna] in ['$', '*']:  # Si hay una caja
+    elif direccion.isupper():  
+        if mapa_copia[nueva_fila][nueva_columna] in ['$', '*']:  
             nueva_fila_caja = nueva_fila + df
             nueva_columna_caja = nueva_columna + dc
 
-            if mapa_copia[nueva_fila_caja][nueva_columna_caja] in [' ', '.']:  # La caja puede moverse
-                # Mover la caja
+            if mapa_copia[nueva_fila_caja][nueva_columna_caja] in [' ', '.']:  
+    
                 if mapa_copia[jugador_fila][jugador_columna] == '@':
                     mapa_copia[jugador_fila][jugador_columna] = ' '
                 else:
@@ -316,103 +289,7 @@ def mover(mapa, direccion, jugador):
                 mapa_copia[nueva_fila_caja][nueva_columna_caja] = '*' if mapa_copia[nueva_fila_caja][nueva_columna_caja] == '.' else '$'
 
     return [''.join(fila) for fila in mapa_copia]
-
-def mover2(mapa, direccion, jugador):
-    # Crear una copia del mapa inicial para trabajar
-    mapa_copia = [list(fila) for fila in mapa]
-    jugador_fila, jugador_columna = jugador
-
-    direccion_movimiento = {
-        'u': (-1, 0), 'd': (1, 0),
-        'l': (0, -1), 'r': (0, 1),
-        'U': (-1, 0), 'D': (1, 0),
-        'L': (0, -1), 'R': (0, 1),
-    }
-
-    df, dc = direccion_movimiento[direccion]
-    nueva_fila = jugador_fila + df
-    nueva_columna = jugador_columna + dc
-
-    # Verificar si se puede mover
-    if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  # Espacio vacío o objetivo
-        # Actualizar posición del jugador
-        if mapa_copia[jugador_fila][jugador_columna] == '@':
-            mapa_copia[jugador_fila][jugador_columna] = ' '
-        else:
-            mapa_copia[jugador_fila][jugador_columna] = '.'
-
-        mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == ' ' else '+'
-        
-    elif mapa_copia[nueva_fila][nueva_columna] in ['$', '*']:  # Si hay una caja
-        nueva_fila_caja = nueva_fila + df
-        nueva_columna_caja = nueva_columna + dc
-        
-        if mapa_copia[nueva_fila_caja][nueva_columna_caja] in [' ', '.']:  # La caja puede moverse
-            # Mover la caja
-            if mapa_copia[jugador_fila][jugador_columna] == '@':
-                mapa_copia[jugador_fila][jugador_columna] = ' '
-            else:
-                mapa_copia[jugador_fila][jugador_columna] = '.'
-
-            mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == '$' else '+'
-            mapa_copia[nueva_fila_caja][nueva_columna_caja] = '*' if mapa_copia[nueva_fila_caja][nueva_columna_caja] == '.' else '$'
-
-    return [''.join(fila) for fila in mapa_copia]
-
-def mover1(mapa, direccion, jugador):
-
-    mapa = [list(fila) for fila in mapa]  
-    jugador_fila, jugador_columna = jugador
-    
-    direccion_movimiento = {
-        'u': (-1, 0), 'd': (1, 0),
-        'l': (0, -1), 'r': (0, 1),
-        'U': (-1, 0), 'D': (1, 0),
-        'L': (0, -1), 'R': (0, 1),
-    }
-    
-    df, dc = direccion_movimiento[direccion]
-    nueva_fila = jugador_fila + df
-    nueva_columna = jugador_columna + dc
-
-   
-    if direccion.islower():  
-       
-        if es_posicion_valida(mapa, nueva_fila, nueva_columna):
-            
-            if mapa[nueva_fila][nueva_columna] == ' ' or mapa[nueva_fila][nueva_columna] == '.':
-                # Actualiza posiciones
-                if mapa[jugador_fila][jugador_columna] == '@':
-                    mapa[jugador_fila][jugador_columna] = ' '
-                elif mapa[jugador_fila][jugador_columna] == '+':
-                    mapa[jugador_fila][jugador_columna] = '.'
-                if mapa[nueva_fila][nueva_columna] == '.':
-                    mapa[nueva_fila][nueva_columna] = '+'
-                else:
-                    mapa[nueva_fila][nueva_columna] = '@'
-
-    elif direccion.isupper():  
-
-        if es_posicion_valida(mapa, nueva_fila, nueva_columna) and (mapa[nueva_fila][nueva_columna] == '$' or mapa[nueva_fila][nueva_columna] == '*'):
-            nueva_fila_caja = nueva_fila + df
-            nueva_columna_caja = nueva_columna + dc
-            if es_posicion_valida(mapa, nueva_fila_caja, nueva_columna_caja) and (mapa[nueva_fila_caja][nueva_columna_caja] == ' ' or mapa[nueva_fila_caja][nueva_columna_caja] == '.'):
-                
-                if mapa[jugador_fila][jugador_columna] == '@':
-                    mapa[jugador_fila][jugador_columna] = ' '
-                elif mapa[jugador_fila][jugador_columna] == '+':
-                    mapa[jugador_fila][jugador_columna] = '.'
-                if mapa[nueva_fila][nueva_columna] == '$':
-                    mapa[nueva_fila][nueva_columna] = '@'
-                else:
-                    mapa[nueva_fila][nueva_columna] = '+'
-                if mapa[nueva_fila_caja][nueva_columna_caja] == '.':
-                    mapa[nueva_fila_caja][nueva_columna_caja] = '*'
-                else:
-                    mapa[nueva_fila_caja][nueva_columna_caja] = '$'
-   
-    return [''.join(fila) for fila in mapa]  
-
+  
 #/*********************************************************************
 #*
 #* Nombre del método: sucesores
