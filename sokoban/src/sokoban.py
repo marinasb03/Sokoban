@@ -71,7 +71,6 @@ def nivel_valido(cadena):
     errores = []
 
     nivel = cadena.split('\n')
-    
     # Comprobar cada fila del nivel
     for r, row in enumerate(nivel):
         for c, char in enumerate(row):
@@ -91,6 +90,7 @@ def nivel_valido(cadena):
             if char == '+':
                 ContJug += 1
                 ContObj += 1
+
 
         # Cerrar el perímetro si no es una pared
         if r == 0 or r == len(nivel) - 1:  # Filas superior e inferior
@@ -137,6 +137,7 @@ def nivel_valido(cadena):
 #**********************************************************************/
 
 def interpretacion(cadena):
+
     nivel = cadena.split('\n')
     filas = len(nivel)  # Número de filas
     columnas = max(len(row) for row in nivel)  # Número máximo de columnas
@@ -232,6 +233,7 @@ def informacion(cadena):
 #**********************************************************************/
 
 def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
+    
     if 0 <= fila < len(mapa) and 0 <= columna < len(mapa[0]):
         return mapa[fila][columna] != '#'
     return False
@@ -258,8 +260,9 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
 #* posiciones actualizadas tras el movimiento.
 #*
 #**********************************************************************/
+    
+def mover(mapa, direccion, jugador):
 
-def mover(mapa, direccion, jugador): 
     mapa = [list(fila) for fila in mapa]  
     jugador_fila, jugador_columna = jugador
     
@@ -309,7 +312,7 @@ def mover(mapa, direccion, jugador):
                     mapa[nueva_fila_caja][nueva_columna_caja] = '*'
                 else:
                     mapa[nueva_fila_caja][nueva_columna_caja] = '$'
-
+   
     return [''.join(fila) for fila in mapa]  
 
 #/*********************************************************************
@@ -345,6 +348,7 @@ def sucesores(mapa, jugador_Ini):
             id_estado = generar_Id(jugador, cajas)
             #id_estado = generar_id_estado(''.join(nuevo_mapa))
             sucesores.append([accion, id_estado, 1])
+
     return sucesores
 
 #/*********************************************************************
@@ -396,10 +400,11 @@ def representacion_estados(cadena, mapa):
     for suc in lista_sucesores:
         print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
+
 def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
-
+    
     if comando == 'T1':
         informacion(cadena)
 
