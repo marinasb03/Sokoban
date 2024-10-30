@@ -91,15 +91,28 @@ def nivel_valido(cadena):
                 ContJug += 1
                 ContObj += 1
 
+        # Cerrar el perímetro solo si no es una pared, sin afectar filas internas
+        for r, row in enumerate(nivel):
+        # Filas superior e inferior: deben ser completamente paredes
+            if r == 0 or r == len(nivel) - 1:
+        # Verifica que la fila superior e inferior estén cerradas
+                if any(char != '#' for char in row.strip()):  
+                    nivel[r] = '#' * len(row.strip())
+            else:
+        # Cierra solo los extremos de las filas intermedias, si no son paredes
+                if row and row[0] != '#':
+                    nivel[r] = f"#{row[1:]}"
+                if row and row[-1] != '#':
+                    nivel[r] = f"{nivel[r][:-1]}#"
 
         # Cerrar el perímetro si no es una pared
-        if r == 0 or r == len(nivel) - 1:  # Filas superior e inferior
-            if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
-                nivel[r] = '#' * len(row.strip())
-        else:
+        #if r == 0 or r == len(nivel) - 1:  # Filas superior e inferior
+         #   if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
+          #      nivel[r] = '#' * len(row.strip())
+        #else:
             # Verificar extremos de filas intermedias
-            if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
-                nivel[r] = f"#{row[1:-1]}#"
+         #   if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
+          #      nivel[r] = f"#{row[1:-1]}#"
 
     # Verificar que solo haya un jugador
     if ContJug != 1:
@@ -260,8 +273,93 @@ def es_posicion_valida(mapa, fila, columna): #valido la posición en el mapa
 #* posiciones actualizadas tras el movimiento.
 #*
 #**********************************************************************/
-    
 def mover(mapa, direccion, jugador):
+    # Crear una copia del mapa inicial para trabajar
+    mapa_copia = [list(fila) for fila in mapa]
+    jugador_fila, jugador_columna = jugador
+
+    direccion_movimiento = {
+        'u': (-1, 0), 'd': (1, 0),
+        'l': (0, -1), 'r': (0, 1),
+        'U': (-1, 0), 'D': (1, 0),
+        'L': (0, -1), 'R': (0, 1),
+    }
+
+    df, dc = direccion_movimiento[direccion]
+    nueva_fila = jugador_fila + df
+    nueva_columna = jugador_columna + dc
+
+    # Verificar si se puede mover
+    if direccion.islower():  # Movimiento del jugador
+        if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  # Espacio vacío o objetivo
+            # Actualizar posición del jugador
+            if mapa_copia[jugador_fila][jugador_columna] == '@':
+                mapa_copia[jugador_fila][jugador_columna] = ' '
+            else:
+                mapa_copia[jugador_fila][jugador_columna] = '.'
+
+            mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == ' ' else '+'
+
+    elif direccion.isupper():  # Movimiento que involucra una caja
+        if mapa_copia[nueva_fila][nueva_columna] in ['$', '*']:  # Si hay una caja
+            nueva_fila_caja = nueva_fila + df
+            nueva_columna_caja = nueva_columna + dc
+
+            if mapa_copia[nueva_fila_caja][nueva_columna_caja] in [' ', '.']:  # La caja puede moverse
+                # Mover la caja
+                if mapa_copia[jugador_fila][jugador_columna] == '@':
+                    mapa_copia[jugador_fila][jugador_columna] = ' '
+                else:
+                    mapa_copia[jugador_fila][jugador_columna] = '.'
+
+                mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == '$' else '+'
+                mapa_copia[nueva_fila_caja][nueva_columna_caja] = '*' if mapa_copia[nueva_fila_caja][nueva_columna_caja] == '.' else '$'
+
+    return [''.join(fila) for fila in mapa_copia]
+
+def mover2(mapa, direccion, jugador):
+    # Crear una copia del mapa inicial para trabajar
+    mapa_copia = [list(fila) for fila in mapa]
+    jugador_fila, jugador_columna = jugador
+
+    direccion_movimiento = {
+        'u': (-1, 0), 'd': (1, 0),
+        'l': (0, -1), 'r': (0, 1),
+        'U': (-1, 0), 'D': (1, 0),
+        'L': (0, -1), 'R': (0, 1),
+    }
+
+    df, dc = direccion_movimiento[direccion]
+    nueva_fila = jugador_fila + df
+    nueva_columna = jugador_columna + dc
+
+    # Verificar si se puede mover
+    if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  # Espacio vacío o objetivo
+        # Actualizar posición del jugador
+        if mapa_copia[jugador_fila][jugador_columna] == '@':
+            mapa_copia[jugador_fila][jugador_columna] = ' '
+        else:
+            mapa_copia[jugador_fila][jugador_columna] = '.'
+
+        mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == ' ' else '+'
+        
+    elif mapa_copia[nueva_fila][nueva_columna] in ['$', '*']:  # Si hay una caja
+        nueva_fila_caja = nueva_fila + df
+        nueva_columna_caja = nueva_columna + dc
+        
+        if mapa_copia[nueva_fila_caja][nueva_columna_caja] in [' ', '.']:  # La caja puede moverse
+            # Mover la caja
+            if mapa_copia[jugador_fila][jugador_columna] == '@':
+                mapa_copia[jugador_fila][jugador_columna] = ' '
+            else:
+                mapa_copia[jugador_fila][jugador_columna] = '.'
+
+            mapa_copia[nueva_fila][nueva_columna] = '@' if mapa_copia[nueva_fila][nueva_columna] == '$' else '+'
+            mapa_copia[nueva_fila_caja][nueva_columna_caja] = '*' if mapa_copia[nueva_fila_caja][nueva_columna_caja] == '.' else '$'
+
+    return [''.join(fila) for fila in mapa_copia]
+
+def mover1(mapa, direccion, jugador):
 
     mapa = [list(fila) for fila in mapa]  
     jugador_fila, jugador_columna = jugador
@@ -341,7 +439,7 @@ def sucesores(mapa, jugador_Ini):
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion, jugador_Ini)
-        
+
         if nuevo_mapa != mapa: 
             mapa_cadena = '\n'.join([''.join(fila) for fila in nuevo_mapa])
             filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(mapa_cadena)
@@ -393,7 +491,6 @@ def representacion_estados(cadena, mapa):
     identificador=generar_Id(jugador, cajas)
     
     print(f'ID:{identificador}') 
-#    sucesores(mapa,jugador)
 
     lista_sucesores = sucesores(mapa,jugador)
 
