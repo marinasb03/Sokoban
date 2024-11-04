@@ -13,6 +13,7 @@
 
 import sys
 import hashlib
+from collections import deque
 
 # Caracteres válidos para el tablero
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
@@ -247,6 +248,7 @@ def informacion(cadena):
 #* posiciones actualizadas tras el movimiento.
 #*
 #**********************************************************************/
+
 def mover(mapa, direccion, jugador):
     mapa_copia = [list(fila) for fila in mapa]
     jugador_fila, jugador_columna = jugador
@@ -349,6 +351,102 @@ def es_estado_objetivo(mapa):
             return False
     return True
 
+#/********************************************************************* 
+#*
+#* Nombre del método: representacion_estados
+#*
+#* Descripción del método: 
+#* Este método toma una cadena de texto que representa un estado del juego y un mapa,
+#* y genera una representación de los sucesores posibles del estado actual.
+#* Primero, interpreta la cadena para extraer los componentes del estado, luego
+#* genera un identificador único para el estado y, finalmente, imprime los sucesores.
+#*
+#* Argumentos de entrada: 
+#* - cadena: Una cadena que representa el estado del juego en formato específico.
+#* - mapa: La representación del mapa del juego.
+#*
+#* Valor de retorno: 
+#* - No devuelve ningún valor; se utiliza principalmente para imprimir los resultados.
+#*
+#**********************************************************************/
+
+def representacion_estados(cadena, mapa):
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
+    identificador=generar_Id(jugador, cajas)
+    
+    print(f'ID:{identificador}') 
+
+    lista_sucesores = sucesores(mapa,jugador)
+
+    for suc in lista_sucesores:
+        print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
+
+# TAREA 3
+
+#/********************************************************************* 
+#*
+#* Nombre de la clase: Nodo
+#*
+#* Descripción de la clase: 
+#* Esta clase representa un nodo en el contexto del juego Sokoban. 
+#* Cada nodo contiene información sobre el estado del juego, incluyendo
+#* un identificador único, el estado del juego en sí, el padre del nodo
+#* en el árbol de búsqueda, la acción que llevó a este estado, y valores
+#* numéricos como profundidad, costo, heurística y valor, que son importantes
+#* para la búsqueda y evaluación de estados.
+#*
+#* Atributos de la clase:
+#* - node_id: Un identificador único para el nodo.
+#* - state_id: Un identificador del estado correspondiente al nodo.
+#* - parent_id: Un identificador del nodo padre, que representa el estado anterior.
+#* - accion: La acción que llevó a este estado desde el nodo padre.
+#* - profundidad: La profundidad del nodo en el árbol de búsqueda.
+#* - costo: El costo asociado con alcanzar este estado desde el inicio.
+#* - heuristica: Un valor que representa la estimación del costo para alcanzar
+#*   el objetivo desde este estado.
+#* - valor: Un valor que combina el costo y la heurística para evaluar la calidad
+#*   del nodo.
+#*
+#* Métodos de la clase:
+#* - __init__: Constructor de la clase que inicializa los atributos del nodo.
+#* - __str__: Método que devuelve una representación en forma de cadena
+#*   del nodo, formateando el costo, heurística y valor con dos decimales.
+#*
+#**********************************************************************/
+
+class Nodo:
+    def __init__(self, node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor):
+        self.node_id = node_id
+        self.state_id = state_id
+        self.parent_id = parent_id
+        self.accion = accion
+        self.profundidad = profundidad
+        self.costo = float(costo)
+        self.heuristica = float(heuristica)
+        self.valor = float(valor)
+
+    def __str__(self):
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}"
+
+def busqueda(nivel, estrategia, prof_max):
+    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
+    id_estado = generar_Id(jugador, cajas)
+    id = 0
+    nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0)
+    print(nodo_inicial)
+
+    if estrategia == "BFS":
+        frontera = deque([nodo_inicial])
+    elif estrategia == "DFS":
+        frontera = [nodo_inicial]
+    elif estrategia == "UC":
+        frontera = [(nodo_inicial.costo, nodo_inicial)]
+    else:
+        raise ValueError("Estrategia no soportada")
+
+    id=id+1
+    return None
+
 #/*********************************************************************
 #*
 #* Nombre del método: main
@@ -363,19 +461,12 @@ def es_estado_objetivo(mapa):
 #* -Devuelve dependiendo la tarea que se ejecute.
 #*
 #**********************************************************************/
-def representacion_estados(cadena, mapa):
-    filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(cadena)
-    identificador=generar_Id(jugador, cajas)
+
+def main():
+  
+    comando = sys.argv[1]
+    nivel = sys.argv[3] 
     
-    print(f'ID:{identificador}') 
-
-    lista_sucesores = sucesores(mapa,jugador)
-
-    for suc in lista_sucesores:
-        print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
-
-
-def main(comando, nivel):
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
     
@@ -390,10 +481,12 @@ def main(comando, nivel):
             print("TRUE")
         else:
             print("FALSE")
-
-if __name__ == "__main__":
-    import sys
-    comando = sys.argv[1]
-    nivel = sys.argv[3] 
-    main(comando, nivel)
+    
+    elif comando == 'T3':
+        estrategia = sys.argv[5]
+        prof_max = int(sys.argv[7])
+        print(nivel)
+        busqueda(nivel, estrategia, prof_max)
+    
+main()
 
