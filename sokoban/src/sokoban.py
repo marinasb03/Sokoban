@@ -14,6 +14,7 @@
 import sys
 import hashlib
 from collections import deque
+import heapq
 
 # Caracteres válidos para el tablero
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
@@ -382,7 +383,6 @@ def representacion_estados(cadena, mapa):
         print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
 # TAREA 3
-
 #/********************************************************************* 
 #*
 #* Nombre de la clase: Nodo
@@ -443,9 +443,22 @@ def busqueda(nivel, estrategia, prof_max):
         frontera = [(nodo_inicial.costo, nodo_inicial)]
     else:
         raise ValueError("Estrategia no soportada")
+    
+    visitados = set()
+    estado=nivel
 
-    id=id+1
-    return None
+    while frontera:
+        if estrategia == "BFS":
+            nodo_actual = frontera.popleft()
+        elif estrategia == "DFS":
+            nodo_actual = frontera.pop()
+        elif estrategia == "UCS":
+           _, nodo_actual = heapq.heappop(frontera)
+
+        if nodo_actual.node_id in visitados:
+           continue
+
+        
 
 #/*********************************************************************
 #*
@@ -486,7 +499,8 @@ def main():
         estrategia = sys.argv[5]
         prof_max = int(sys.argv[7])
         print(nivel)
-        busqueda(nivel, estrategia, prof_max)
+        busqueda(cadena, estrategia, prof_max)
+
     
 main()
 
