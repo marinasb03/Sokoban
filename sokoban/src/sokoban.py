@@ -415,6 +415,7 @@ def representacion_estados(cadena, mapa):
 #**********************************************************************/
 
 class Nodo:
+
     def __init__(self, node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor):
         self.node_id = node_id
         self.state_id = state_id
@@ -422,19 +423,25 @@ class Nodo:
         self.accion = accion
         self.profundidad = profundidad
         self.costo = float(costo)
-        self.heuristica = float(heuristica)
         self.valor = float(valor)
+        self.heuristica = float(heuristica)
 
     def __str__(self):
-        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}"
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.valor:.2f},{self.heuristica:.2f}"
 
-def busqueda(nivel, estrategia, prof_max):
+    def __repr__(self):
+        return self.__str__()
+    
+def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
     id_estado = generar_Id(jugador, cajas)
-    id = 0
+    id=0
+    nodos_generados = []
     nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0)
     print(nodo_inicial)
-
+    nodos_generados.append(nodo_inicial)
+    #heuristica = valor
+    #según la estrategia lo añado a la frontera correspondiente
     if estrategia == "BFS":
         frontera = deque([nodo_inicial])
     elif estrategia == "DFS":
@@ -442,10 +449,12 @@ def busqueda(nivel, estrategia, prof_max):
     elif estrategia == "UC":
         frontera = [(nodo_inicial.costo, nodo_inicial)]
     else:
-        raise ValueError("Estrategia no soportada")
+       raise ValueError("Estrategia no soportada")
     
-    visitados = set()
-    estado=nivel
+    print(frontera)
+    visitados = set() #estados visitidos, aqui añado el inicial
+    
+ #   estado=nivel
 
     while frontera:
         if estrategia == "BFS":
@@ -455,10 +464,22 @@ def busqueda(nivel, estrategia, prof_max):
         elif estrategia == "UCS":
            _, nodo_actual = heapq.heappop(frontera)
 
-        if nodo_actual.node_id in visitados:
+        if nodo_actual.state_id in visitados:
            continue
 
+        visitados.add(nodo_actual.state_id)
+        print(visitados)
+ 
+        mapa_actual = nivel.split('\n')
         
+        if es_estado_objetivo(mapa_actual):
+            return 1
+#            return construir_camino(nodo_actual.parent_id)
+
+        if nodo_actual.profundidad < prof_max:
+           for accion, nuevo_id, costo in sucesores(mapa_actual, jugador):
+                return 1
+    return 1
 
 #/*********************************************************************
 #*
@@ -482,7 +503,7 @@ def main():
     
     cadena = nivel.replace('\\n', '\n')
     mapa = cadena.split('\n')
-    
+
     if comando == 'T1':
         informacion(cadena)
 
@@ -499,7 +520,9 @@ def main():
         estrategia = sys.argv[5]
         prof_max = int(sys.argv[7])
         print(nivel)
-        busqueda(cadena, estrategia, prof_max)
+
+        solucion = AlgoritmoBusqueda(cadena, estrategia, prof_max)
+          
 
     
 main()
