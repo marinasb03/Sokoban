@@ -264,7 +264,6 @@ def mover(mapa, direccion, jugador):
     df, dc = direccion_movimiento[direccion]
     nueva_fila = jugador_fila + df
     nueva_columna = jugador_columna + dc
-
     
     if direccion.islower():  
         if mapa_copia[nueva_fila][nueva_columna] in [' ', '.']:  
@@ -416,30 +415,52 @@ def representacion_estados(cadena, mapa):
 
 class Nodo:
 
-    def __init__(self, node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor):
+    def __init__(self, node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor, mapa):
         self.node_id = node_id
         self.state_id = state_id
         self.parent_id = parent_id
         self.accion = accion
         self.profundidad = profundidad
         self.costo = float(costo)
-        self.valor = float(valor)
         self.heuristica = float(heuristica)
+        self.valor = float(valor)
+        self.mapa = mapa
 
     def __str__(self):
-        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.valor:.2f},{self.heuristica:.2f}"
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
 
     def __repr__(self):
         return self.__str__()
-    
+
+def sucesoresT3(nodo):
+    mapa = nodo.mapa.split('\n')
+    jugador_Ini = interpretacion(nodo.mapa)[4]
+    acciones = ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']
+    sucesores = []
+    for accion in acciones:
+        nuevo_mapa = mover(mapa, accion, jugador_Ini)
+        nuevo_mapa_cadena = '\n'.join(nuevo_mapa)
+
+        if nuevo_mapa_cadena != nodo.mapa: 
+            filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nuevo_mapa_cadena)
+            id_estado = generar_Id(jugador, cajas)
+            sucesores.append([accion, id_estado, 1, nuevo_mapa_cadena])  # Incluye el nuevo mapa, es lo que la diferencia del de la tarea 2
+
+    return sucesores
+
+
 def AlgoritmoBusqueda(nivel, estrategia, prof_max):
+#    mapa_actual = nivel.split('\n')
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
     id_estado = generar_Id(jugador, cajas)
     id=0
-    nodos_generados = []
-    nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0)
-    print(nodo_inicial)
-    nodos_generados.append(nodo_inicial)
+    nodos_generados = {}
+   
+
+    nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0, mapa=nivel)
+
+#    nodos_generados.append(nodo_inicial)
+    nodos_generados[id]=nodo_inicial
     #heuristica = valor
     #según la estrategia lo añado a la frontera correspondiente
     if estrategia == "BFS":
@@ -451,10 +472,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     else:
        raise ValueError("Estrategia no soportada")
     
-    print(frontera)
     visitados = set() #estados visitidos, aqui añado el inicial
-    
- #   estado=nivel
 
     while frontera:
         if estrategia == "BFS":
@@ -467,19 +485,55 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         if nodo_actual.state_id in visitados:
            continue
 
-        visitados.add(nodo_actual.state_id)
-        print(visitados)
- 
-        mapa_actual = nivel.split('\n')
+        if es_estado_objetivo(nodo_actual.mapa):
+            print("Se encontró el estado objetivo")
+            camino = construir_camino(nodo_actual, nodos_generados)
+
+            camino = [nodo for nodo in camino if nodo is not None]
+
+            for nodo in camino:
+                node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor = nodo
         
-        if es_estado_objetivo(mapa_actual):
-            return 1
-#            return construir_camino(nodo_actual.parent_id)
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")
+
+            return
 
         if nodo_actual.profundidad < prof_max:
-           for accion, nuevo_id, costo in sucesores(mapa_actual, jugador):
-                return 1
-    return 1
+            for accion, nuevo_id, costo, nuevo_mapa in sucesoresT3(nodo_actual):
+                if nuevo_id not in visitados:
+                    id += 1
+                    nuevo_nodo = Nodo(
+                        node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
+                        accion=accion, profundidad=nodo_actual.profundidad + 1,
+                        costo=nodo_actual.costo + costo, heuristica=0, valor=nodo_actual.costo+costo,                            mapa=nuevo_mapa
+                )
+#                nodos_generados.append(nuevo_nodo)
+                nodos_generados[id] = nuevo_nodo
+                if estrategia == "BFS":
+                   frontera.append(nuevo_nodo)
+                elif estrategia == "DFS":
+                    frontera.append(nuevo_nodo)
+                elif estrategia == "UCS":
+                    heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo))
+                visitados.add(nodo_actual.state_id)
+
+    return None
+
+def construir_camino(nodo, nodos_generados):
+   
+    camino = []
+    nodos_en_camino = [] 
+    
+    while nodo is not None:
+        nodos_en_camino.append(nodo)  
+        nodo = nodos_generados.get(nodo.parent_id)
+    
+    nodos_en_camino.reverse()
+
+    for nodo in nodos_en_camino:
+        camino.append((nodo.node_id,nodo.state_id,nodo.parent_id,nodo.accion,nodo.profundidad,nodo.costo,nodo.heuristica,nodo.valor))
+
+    return camino    
 
 #/*********************************************************************
 #*
@@ -521,8 +575,13 @@ def main():
         prof_max = int(sys.argv[7])
         print(nivel)
 
-        solucion = AlgoritmoBusqueda(cadena, estrategia, prof_max)
-          
+        solucion=AlgoritmoBusqueda(cadena, estrategia, prof_max)
+        print(solucion)
+    #    if solucion:
+   #        for paso in solucion:
+  #          print(f"[{paso[0]},{paso[1]}]")
+ #       else:
+#            print("No solution found within the given depth.")           
 
     
 main()
