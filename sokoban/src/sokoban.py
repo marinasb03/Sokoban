@@ -429,13 +429,16 @@ class Nodo:
     def __str__(self):
         return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
 
+    def __lt__(self, otro):
+        return self.costo < otro.costo
+
     def __repr__(self):
         return self.__str__()
 
 def sucesoresT3(nodo):
     mapa = nodo.mapa.split('\n')
     jugador_Ini = interpretacion(nodo.mapa)[4]
-    acciones = ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']
+    acciones = ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']
     sucesores = []
     for accion in acciones:
         nuevo_mapa = mover(mapa, accion, jugador_Ini)
@@ -479,7 +482,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
             nodo_actual = frontera.popleft()
         elif estrategia == "DFS":
             nodo_actual = frontera.pop()
-        elif estrategia == "UCS":
+        elif estrategia == "UC":
            _, nodo_actual = heapq.heappop(frontera)
 
         if nodo_actual.state_id in visitados:
@@ -512,7 +515,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                    frontera.append(nuevo_nodo)
                 elif estrategia == "DFS":
                     frontera.append(nuevo_nodo)
-                elif estrategia == "UCS":
+                elif estrategia == "UC":
                     heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo))
                 visitados.add(nodo_actual.state_id)
 
