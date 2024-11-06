@@ -486,7 +486,6 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
            continue
 
         if es_estado_objetivo(nodo_actual.mapa):
-            print("Se encontró el estado objetivo")
             camino = construir_camino(nodo_actual, nodos_generados)
 
             camino = [nodo for nodo in camino if nodo is not None]
@@ -517,7 +516,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                     heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo))
                 visitados.add(nodo_actual.state_id)
 
-    return None
+    return
 
 def construir_camino(nodo, nodos_generados):
    
@@ -575,13 +574,7 @@ def main():
         prof_max = int(sys.argv[7])
         print(nivel)
 
-        solucion=AlgoritmoBusqueda(cadena, estrategia, prof_max)
-        print(solucion)
-    #    if solucion:
-   #        for paso in solucion:
-  #          print(f"[{paso[0]},{paso[1]}]")
- #       else:
-#            print("No solution found within the given depth.")           
+        AlgoritmoBusqueda(cadena, estrategia, prof_max)          
 
     
 main()
