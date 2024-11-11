@@ -507,6 +507,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
 
+
 def construir_camino(nodo, nodos_generados):
    
     camino = []
