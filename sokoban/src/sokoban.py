@@ -509,7 +509,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
 
 
 def construir_camino(nodo, nodos_generados):
-   
+    nodo.node_id=nodo.node_id-1
     camino = []
     nodos_en_camino = [] 
     
@@ -520,7 +520,7 @@ def construir_camino(nodo, nodos_generados):
     nodos_en_camino.reverse()
 
     for nodo in nodos_en_camino:
-        camino.append((nodo.node_id-1,nodo.state_id,nodo.parent_id,nodo.accion,nodo.profundidad,nodo.costo,nodo.heuristica,nodo.valor))
+        camino.append((nodo.node_id,nodo.state_id,nodo.parent_id,nodo.accion,nodo.profundidad,nodo.costo,nodo.heuristica,nodo.valor))
 
     return camino  
 
