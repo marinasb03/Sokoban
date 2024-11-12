@@ -426,13 +426,13 @@ class Nodo:
         self.valor = float(valor)
         self.mapa = mapa
 
-#    def __str__(self):
- #       return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
     def __str__(self):
-        costo_decimal = Decimal(self.costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-        heuristica_decimal = Decimal(self.heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-        valor_decimal = Decimal(self.valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}, {self.mapa}"
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo},{self.heuristica},{self.valor}, {self.mapa}"
+    #def __str__(self):
+     #   costo_decimal = Decimal(self.costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+      #  heuristica_decimal = Decimal(self.heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+       # valor_decimal = Decimal(self.valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+        #return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}, {self.mapa}"
 #    def __str__(self):
  #       costo_redondeado = round(self.costo, 2)
   #      heuristica_redondeada = round(self.heuristica, 2)
@@ -482,12 +482,12 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
             camino = [nodo for nodo in camino if nodo is not None]
             for nodo in camino:
                 node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor = nodo
-                #costo_decimal = Decimal(costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-                #heuristica_decimal = Decimal(heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-                #valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo},{heuristica},{valor}") 
-                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}")
-                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
+                costo_decimal = Decimal(costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                heuristica_decimal = Decimal(heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}")
+                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
  #               print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{round(costo, 2):.2f},{round(heuristica, 2):.2f},{round(valor, 2):.2f}")
 
             return
@@ -497,7 +497,6 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         visitados.add(nodo_actual.state_id)
         
         if nodo_actual.profundidad < prof_max:
-#            for accion in ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']:
             for accion in ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']:
 
                 mapa = nodo_actual.mapa.split('\n')
