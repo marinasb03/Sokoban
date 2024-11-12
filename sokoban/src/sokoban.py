@@ -509,7 +509,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/(nodo_actual.profundidad + 1), mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/((nodo_actual.profundidad+1) + 1), mapa=nuevo_mapa_cadena
                         )
                     nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
