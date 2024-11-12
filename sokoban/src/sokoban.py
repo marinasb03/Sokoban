@@ -427,7 +427,7 @@ class Nodo:
         self.mapa = mapa
 
     def __str__(self):
-        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo},{self.heuristica},{self.valor}, {self.mapa}"
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
     #def __str__(self):
      #   costo_decimal = Decimal(self.costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
       #  heuristica_decimal = Decimal(self.heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
@@ -518,8 +518,8 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                     else:
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/((nodo_actual.profundidad+1) + 1), mapa=nuevo_mapa_cadena
+                            accion=accion, profundidad=nodo_actual.profundidad + 1.00,
+                            costo=nodo_actual.costo + 1, heuristica=0, valor=1.00/((nodo_actual.profundidad+1.00) + 1.00), mapa=nuevo_mapa_cadena
                         )
                     
                     nodos_generados[id] = nuevo_nodo        
