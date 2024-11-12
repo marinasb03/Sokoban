@@ -447,8 +447,11 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     id_estado = generar_Id(jugador, cajas)
     id = 0
     nodos_generados = {}
-
-    nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0, mapa=nivel)
+    if estrategia=='BFS' or estrategia=='UC':
+        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0, mapa=nivel)
+    else:
+        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=1, mapa=nivel)
+ 
     nodos_generados[id] = nodo_inicial
 
     if estrategia == "BFS":
@@ -506,7 +509,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=1.00/(nodo_actual.profundidad + 1.00), mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/(nodo_actual.profundidad + 1), mapa=nuevo_mapa_cadena
                         )
                     nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
