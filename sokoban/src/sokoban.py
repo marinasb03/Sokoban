@@ -496,7 +496,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                     nuevo_id = generar_Id(jugador, cajas)
 
                     id += 1
-                    if estrategia=='BFS' and estrategia=='UC':
+                    if estrategia=='BFS' or estrategia=='UC':
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
