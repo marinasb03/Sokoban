@@ -435,6 +435,7 @@ class Nodo:
     def __repr__(self):
         return self.__str__()
 
+
 def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
     id_estado = generar_Id(jugador, cajas)
@@ -463,20 +464,21 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         elif estrategia == "UC":
             _, _, nodo_actual = heapq.heappop(frontera)
         
-        if nodo_actual.state_id in visitados:
-            continue
-        visitados.add(nodo_actual.state_id)
-
         if es_estado_objetivo(nodo_actual.mapa):
             camino = construir_camino(nodo_actual, nodos_generados)
             camino = [nodo for nodo in camino if nodo is not None]
             for nodo in camino:
                 node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor = nodo
-                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
             return
         
+        if nodo_actual.state_id in visitados:
+            continue
+        visitados.add(nodo_actual.state_id)
+        
         if nodo_actual.profundidad < prof_max:
-            for accion in ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']:
+#            for accion in ['u', 'r', 'd', 'l', 'U', 'R', 'D', 'L']:
+            for accion in ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']:
 
                 mapa = nodo_actual.mapa.split('\n')
                 nuevo_mapa = mover(mapa, accion, interpretacion(nodo_actual.mapa)[4])
@@ -493,23 +495,20 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                         accion=accion, profundidad=nodo_actual.profundidad + 1,
                         costo=nodo_actual.costo + 1, heuristica=0, valor=nodo_actual.costo + 1, mapa=nuevo_mapa_cadena
                     )
-                    nodos_generados[id] = nuevo_nodo
+                    nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "DFS":
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "UC":
                         heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
-
                     if estrategia == "DFS":
                         frontera.sort(key=lambda x: (-x[0], x[1]), reverse=True)
-
+        
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
 
-
 def construir_camino(nodo, nodos_generados):
-    nodo.node_id=nodo.node_id-1
     camino = []
     nodos_en_camino = [] 
     
