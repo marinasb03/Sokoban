@@ -482,7 +482,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                 heuristica_decimal = Decimal(heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
                 valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
 
-                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal},{heuristica_decimal},{valor_decimal}")
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}")
                 #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
  #               print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{round(costo, 2):.2f},{round(heuristica, 2):.2f},{round(valor, 2):.2f}")
 
