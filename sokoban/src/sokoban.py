@@ -426,14 +426,14 @@ class Nodo:
         self.valor = float(valor)
         self.mapa = mapa
 
-    #def __str__(self):
-     #  return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
-
     def __str__(self):
-        costo_redondeado = round(self.costo, 2)
-        heuristica_redondeada = round(self.heuristica, 2)
-        valor_redondeado = round(self.valor, 2)
-        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_redondeado:.2f},{heuristica_redondeada:.2f},{valor_redondeado:.2f}, {self.mapa}"
+        return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{self.costo:.2f},{self.heuristica:.2f},{self.valor:.2f}, {self.mapa}"
+
+#    def __str__(self):
+ #       costo_redondeado = round(self.costo, 2)
+  #      heuristica_redondeada = round(self.heuristica, 2)
+   #     valor_redondeado = round(self.valor, 2)
+    #    return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_redondeado:.2f},{heuristica_redondeada:.2f},{valor_redondeado:.2f}, {self.mapa}"
     
     def __lt__(self, otro):
         return self.costo < otro.costo
