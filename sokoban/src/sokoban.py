@@ -478,7 +478,9 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
             camino = [nodo for nodo in camino if nodo is not None]
             for nodo in camino:
                 node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor = nodo
-                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
+                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{round(costo, 2):.2f},{round(heuristica, 2):.2f},{round(valor, 2):.2f}")
+
             return
         
         if nodo_actual.state_id in visitados:
