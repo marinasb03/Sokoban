@@ -478,12 +478,12 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
             camino = [nodo for nodo in camino if nodo is not None]
             for nodo in camino:
                 node_id, state_id, parent_id, accion, profundidad, costo, heuristica, valor = nodo
-                costo_decimal = Decimal(costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-                heuristica_decimal = Decimal(heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
-                valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                #costo_decimal = Decimal(costo).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                #heuristica_decimal = Decimal(heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
+                #valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
 
-                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}")
-                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
+                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}")
+                print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
  #               print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{round(costo, 2):.2f},{round(heuristica, 2):.2f},{round(valor, 2):.2f}")
 
             return
@@ -513,10 +513,26 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                             costo=nodo_actual.costo + 1, heuristica=0, valor=nodo_actual.costo + 1, mapa=nuevo_mapa_cadena
                         )
                     else:
+#                        nuevo_nodo = Nodo(
+ #                           node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
+  #                          accion=accion, profundidad=nodo_actual.profundidad + 1,
+   #                         costo=nodo_actual.costo + 1, heuristica=0, valor=1/((nodo_actual.profundidad+1) + 1), mapa=nuevo_mapa_cadena
+    #                    )
+                        costo_redondeado = round(nodo_actual.costo + 1, 2)
+                        heuristica_redondeada = 0  # No parece que necesite redondeo si es 0
+                        valor_redondeado = round(1 / ((nodo_actual.profundidad + 1) + 1), 2)
+
+# Crear el nuevo nodo con los valores redondeados
                         nuevo_nodo = Nodo(
-                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/((nodo_actual.profundidad+1) + 1), mapa=nuevo_mapa_cadena
+                        node_id=id,
+                        state_id=nuevo_id,
+                        parent_id=nodo_actual.node_id,
+                        accion=accion,
+                        profundidad=nodo_actual.profundidad + 1,
+                        costo=costo_redondeado,
+                        heuristica=heuristica_redondeada,
+                        valor=valor_redondeado,
+                        mapa=nuevo_mapa_cadena
                         )
                     nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
