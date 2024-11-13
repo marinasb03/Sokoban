@@ -16,6 +16,7 @@ import hashlib
 from collections import deque
 import heapq
 from decimal import Decimal, ROUND_HALF_UP
+from bisect import insort
 # Caracteres válidos para el tablero
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
 
@@ -452,16 +453,16 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     id = 0
     nodos_generados = {}
     if estrategia=='BFS' or estrategia=='UC':
-        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=0, mapa=nivel)
+        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=0.00, mapa=nivel)
     else:
-        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0, heuristica=0, valor=1, mapa=nivel)
+        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=1.00, mapa=nivel)
  
     nodos_generados[id] = nodo_inicial
 
     if estrategia == "BFS":
         frontera = [(nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
     elif estrategia == "DFS":
-        frontera = [(nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
+        frontera = [(nodo_inicial.valor,nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
     elif estrategia == "UC":
         frontera = [(nodo_inicial.costo, nodo_inicial.node_id, nodo_inicial)]
     else:
@@ -473,7 +474,8 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         if estrategia == "BFS":
             _, _, nodo_actual = frontera.pop(0)
         elif estrategia == "DFS":
-            _, _, nodo_actual = frontera.pop()
+            _, _, _, nodo_actual = frontera.pop(0)
+            #_, _, _, nodo_actual = heapq.heappop(frontera)
         elif estrategia == "UC":
             _, _, nodo_actual = heapq.heappop(frontera)
         
@@ -513,24 +515,28 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=nodo_actual.costo + 1, mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=nodo_actual.costo + 1.00, mapa=nuevo_mapa_cadena
                         )
-                    else:
+                    elif estrategia=='DFS':
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1, heuristica=0, valor=1/((nodo_actual.profundidad+1) + 1), mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=(1.00/((nodo_actual.profundidad+1.00) + 1.00)), mapa=nuevo_mapa_cadena
                         )
                     
                     nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "DFS":
-                        frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
+                        if estrategia == "DFS":
+                            frontera.append((nuevo_nodo.valor, nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
+   
+                            frontera.sort(key=lambda x: (x[0], x[1], x[2]))
+
                     elif estrategia == "UC":
                         heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
-                    if estrategia == "DFS":
-                        frontera.sort(key=lambda x: (-x[0], x[1]), reverse=True)
+        #if estrategia == "DFS":
+         #   frontera.sort(key=lambda x: (x[0],x[1], x[2]))
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
