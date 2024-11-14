@@ -434,18 +434,27 @@ class Nodo:
       #  heuristica_decimal = Decimal(self.heuristica).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
        # valor_decimal = Decimal(self.valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
         #return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_decimal:.2f},{heuristica_decimal:.2f},{valor_decimal:.2f}, {self.mapa}"
-#    def __str__(self):
- #       costo_redondeado = round(self.costo, 2)
-  #      heuristica_redondeada = round(self.heuristica, 2)
-   #     valor_redondeado = round(self.valor, 2)
-    #    return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_redondeado:.2f},{heuristica_redondeada:.2f},{valor_redondeado:.2f}, {self.mapa}"
+    #def __str__(self):
+     #   costo_redondeado = round(self.costo, 2)
+      #  heuristica_redondeada = round(self.heuristica, 2)
+       # valor_redondeado = round(self.valor, 2)
+        #return f"{self.node_id},{self.state_id},{self.parent_id},{self.accion},{self.profundidad},{costo_redondeado:.2f},{heuristica_redondeada:.2f},{valor_redondeado:.2f}, {self.mapa}"
+    
+#    def __lt__(self, otro):
+ #       return self.costo < otro.costo
     
     def __lt__(self, otro):
-        return self.costo < otro.costo
+        # Ordena primero por valor descendente, luego por profundidad ascendente y finalmente por node_id ascendente
+        if self.costo != otro.costo:
+            return self.costo<otro.costo
+        if self.valor != otro.valor:
+            return self.valor > otro.valor
+        if self.profundidad != otro.profundidad:
+            return self.profundidad < otro.profundidad
+        return self.node_id < otro.node_id
 
     def __repr__(self):
         return self.__str__()
-
 
 def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
@@ -462,7 +471,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     if estrategia == "BFS":
         frontera = [(nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
     elif estrategia == "DFS":
-        frontera = [(nodo_inicial.valor,nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
+        frontera = [(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
     elif estrategia == "UC":
         frontera = [(nodo_inicial.costo, nodo_inicial.node_id, nodo_inicial)]
     else:
@@ -474,12 +483,13 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         if estrategia == "BFS":
             _, _, nodo_actual = frontera.pop(0)
         elif estrategia == "DFS":
-            _, _, _, nodo_actual = frontera.pop(0)
-            #_, _, _, nodo_actual = heapq.heappop(frontera)
+#            _, _, _, nodo_actual = frontera.pop()
+            _, _, nodo_actual = heapq.heappop(frontera)
         elif estrategia == "UC":
             _, _, nodo_actual = heapq.heappop(frontera)
         
         if es_estado_objetivo(nodo_actual.mapa):
+        
             camino = construir_camino(nodo_actual, nodos_generados)
             camino = [nodo for nodo in camino if nodo is not None]
             for nodo in camino:
@@ -489,23 +499,18 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                 valor_decimal = Decimal(valor).quantize(Decimal('0.00'), rounding=ROUND_HALF_UP)
                 
                 print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal},{heuristica_decimal},{valor_decimal}")
-                #print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo:.2f},{heuristica:.2f},{valor:.2f}")        
- #               print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{round(costo, 2):.2f},{round(heuristica, 2):.2f},{round(valor, 2):.2f}")
-
             return
         
-        if nodo_actual.state_id in visitados:
-            continue
-        visitados.add(nodo_actual.state_id)
-        
-        if nodo_actual.profundidad < prof_max:
+        if  nodo_actual.profundidad <= prof_max and nodo_actual.state_id not in visitados:
+            visitados.add(nodo_actual.state_id)
+
             for accion in ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']:
 
                 mapa = nodo_actual.mapa.split('\n')
                 nuevo_mapa = mover(mapa, accion, interpretacion(nodo_actual.mapa)[4])
                 nuevo_mapa_cadena = '\n'.join(nuevo_mapa)
 
-                if nuevo_mapa_cadena != nodo_actual.mapa:
+                if nuevo_mapa_cadena != nodo_actual.mapa :
                     
                     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nuevo_mapa_cadena)
                     nuevo_id = generar_Id(jugador, cajas)
@@ -518,25 +523,21 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                             costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=nodo_actual.costo + 1.00, mapa=nuevo_mapa_cadena
                         )
                     elif estrategia=='DFS':
+                        prof=nodo_actual.profundidad+1
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=(1.00/((nodo_actual.profundidad+1.00) + 1.00)), mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=(1.00/(prof+1)), mapa=nuevo_mapa_cadena
                         )
-                    
+                        
                     nodos_generados[id] = nuevo_nodo        
                     if estrategia == "BFS":
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "DFS":
-                        if estrategia == "DFS":
-                            frontera.append((nuevo_nodo.valor, nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
-   
-                            frontera.sort(key=lambda x: (x[0], x[1], x[2]))
-
+                        heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "UC":
                         heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
-        #if estrategia == "DFS":
-         #   frontera.sort(key=lambda x: (x[0],x[1], x[2]))
+
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
