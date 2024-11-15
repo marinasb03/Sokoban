@@ -432,10 +432,6 @@ class Nodo:
     
     def __repr__(self):
         return self.__str__()
-    
-    def __lt__(self, otro):
-        return (self.profundidad > otro.profundidad) or \
-            (self.profundidad == otro.profundidad and self.node_id < otro.node_id)
 
 def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
@@ -464,7 +460,6 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         if estrategia == "BFS":
             _, _, nodo_actual = frontera.pop(0)
         elif estrategia == "DFS":
-#            _, _, _, nodo_actual = frontera.pop()
             _, _, nodo_actual = heapq.heappop(frontera)
         elif estrategia == "UC":
             _, _, nodo_actual = heapq.heappop(frontera)
@@ -490,22 +485,20 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                 mapa = nodo_actual.mapa.split('\n')
                 nuevo_mapa = mover(mapa, accion, interpretacion(nodo_actual.mapa)[4])
                 nuevo_mapa_cadena = '\n'.join(nuevo_mapa) 
-#                nuevo_mapa_cadena = '\n'.join(nuevo_mapa)    
-                #prof=nodo_actual.profundidad+1
+
                 if nuevo_mapa_cadena != nodo_actual.mapa : 
                     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nuevo_mapa_cadena)
                     nuevo_id = generar_Id(jugador, cajas)
                     
                     id+=1    
                     if estrategia=='BFS' or estrategia=='UC':
-                     #   id+=1
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
                             costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=nodo_actual.costo + 1.00, mapa=nuevo_mapa_cadena
                         )
+
                     elif estrategia=='DFS':
-                      #  id+=1
                         prof=nodo_actual.profundidad+1
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
@@ -517,18 +510,10 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                     if estrategia == "BFS":
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
                     elif estrategia == "DFS":
-                        if nuevo_nodo.profundidad<prof_max:
-                            
-#                       
-#  if nodo_actual.node_id == 93:
- #                           print(nuevo_nodo.node_id, nuevo_nodo.profundidad)
-#                            heapq.heappush(frontera, (nuevo_nodo.valor, -nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))   
-
+                        if nuevo_nodo.profundidad<prof_max:  
                             heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))
-
                     elif estrategia == "UC":
                         heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
-
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
