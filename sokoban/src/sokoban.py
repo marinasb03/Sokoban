@@ -16,7 +16,7 @@ import hashlib
 from collections import deque
 import heapq
 from decimal import Decimal, ROUND_HALF_UP
-from bisect import insort
+
 # Caracteres válidos para el tablero
 caracteres_validos = {'#', '@', '$', '.', '*', '+', ' '}
 
@@ -107,15 +107,6 @@ def nivel_valido(cadena):
                     nivel[r] = f"#{row[1:]}"
                 if row and row[-1] != '#':
                     nivel[r] = f"{nivel[r][:-1]}#"
-
-        # Cerrar el perímetro si no es una pared
-        #if r == 0 or r == len(nivel) - 1:  # Filas superior e inferior
-         #   if not all(char == '#' for char in row.strip()):  # Todos deben ser paredes
-          #      nivel[r] = '#' * len(row.strip())
-        #else:
-            # Verificar extremos de filas intermedias
-         #   if row and (row[0] != '#' or row[-1] != '#'):  # Los extremos deben ser paredes
-          #      nivel[r] = f"#{row[1:-1]}#"
 
     # Verificar que solo haya un jugador
     if ContJug != 1:
@@ -433,6 +424,31 @@ class Nodo:
     def __repr__(self):
         return self.__str__()
 
+#/*********************************************************************
+#*
+#* Nombre del método: AlgoritmoBusqueda
+#*
+#* Descripción del método: 
+#* Este método implementa un algoritmo de búsqueda para resolver el nivel
+#* del juego Sokoban, utilizando una de las tres estrategias posibles: BFS,
+#* DFS o UC. El algoritmo expande los nodos según la estrategia seleccionada
+#* y busca el camino desde el estado inicial hasta el objetivo dentro de
+#* un límite de profundidad.
+#*
+#* Argumentos de entrada: 
+#* - nivel: Representa el mapa del nivel de Sokoban a resolver.
+#* - estrategia: La estrategia de búsqueda a utilizar. Puede ser 'BFS', 
+#*   'DFS' o 'UC'.
+#* - prof_max: La profundidad máxima que el algoritmo debe explorar.
+#*
+#* Valor de retorno: 
+#* - El método imprime el camino desde
+#*   el estado inicial hasta el objetivo si se encuentra una solución, 
+#*   o un mensaje indicando que no se encontró solución dentro del límite
+#*   de profundidad especificado.
+#*
+#**********************************************************************/
+
 def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nivel)
     id_estado = generar_Id(jugador, cajas)
@@ -517,6 +533,25 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
+
+#/*********************************************************************
+#*
+#* Nombre del método: construir_camino
+#*
+#* Descripción del método: 
+#* Este método reconstruye el camino desde el nodo objetivo hasta el nodo
+#* inicial, siguiendo la cadena de nodos padres, y devuelve una lista
+#* con los nodos en orden desde el inicio hasta el objetivo.
+#*
+#* Argumentos de entrada: 
+#* - nodo: El nodo objetivo desde el cual se empieza a reconstruir el camino.
+#* - nodos_generados: Un diccionario que contiene todos los nodos generados
+#*   durante la ejecución del algoritmo de búsqueda.
+#*
+#* Valor de retorno: 
+#* - Una lista con los nodos en el camino desde el inicio hasta el objetivo.
+#*
+#**********************************************************************/
 
 def construir_camino(nodo, nodos_generados):
     camino = []
