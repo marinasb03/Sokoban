@@ -373,7 +373,7 @@ def representacion_estados(cadena, mapa):
     for suc in lista_sucesores:
         print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
-# TAREA 3 (BFS, DFS Y UC) Y TAREA4 (A* Y GREEDY)
+# TAREA 3 (BFS, DFS Y UC) Y TAREA 4 (A* Y GREEDY)
 #/********************************************************************* 
 #*
 #* Nombre de la clase: Nodo
@@ -433,12 +433,13 @@ class Nodo:
 #* del juego Sokoban, utilizando una de las tres estrategias posibles: BFS,
 #* DFS o UC. El algoritmo expande los nodos según la estrategia seleccionada
 #* y busca el camino desde el estado inicial hasta el objetivo dentro de
-#* un límite de profundidad.
+#* un límite de profundidad. Para la tarea 4 se ha añadido la posibilidad de las
+#* estrategias 'GREEDY' O 'A*', para la cual se calcula su heurística según la distancia de Hmanhattan.
 #*
 #* Argumentos de entrada: 
 #* - nivel: Representa el mapa del nivel de Sokoban a resolver.
 #* - estrategia: La estrategia de búsqueda a utilizar. Puede ser 'BFS', 
-#*   'DFS' o 'UC'.
+#*   'DFS' o 'UC'. Para esta tarea 4 hay que añadir la posibilidad de realizar la estrategia 'GREEDY' o 'A*'
 #* - prof_max: La profundidad máxima que el algoritmo debe explorar.
 #*
 #* Valor de retorno: 
@@ -454,20 +455,24 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     id_estado = generar_Id(jugador, cajas)
     id = 0
     nodos_generados = {}
-    if estrategia=='BFS' or estrategia=='UC':
-        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=0.00, mapa=nivel)
-    elif estrategia=='DFS':
-        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=1.00, mapa=nivel)
-    else:
-        heuristicaM=Hmanhattan(cajas,objetivos)
-        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=heuristicaM, valor=heuristicaM, mapa=nivel)
+    
+    nodo_inicial = Nodo(
+        node_id=id, state_id=id_estado, parent_id=None, 
+        accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=0.00, mapa=nivel)
+        
+    if estrategia == 'DFS':
+        nodo_inicial.valor=1.00
 
+    elif estrategia == 'GREEDY' or estrategia == 'A*':
+        heuristicaM=Hmanhattan(cajas,objetivos)
+        nodo_inicial.heuristica=heuristicaM
+        nodo_inicial.valor=heuristicaM
+ 
     nodos_generados[id] = nodo_inicial
 
     frontera=[(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
     
     visitados = set()
-
     while frontera:
         _, _, nodo_actual = heapq.heappop(frontera)
         
@@ -498,39 +503,30 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                     nuevo_id = generar_Id(jugador, cajas)
                     
                     id+=1    
+                    nuevo_nodo= Nodo( 
+                        node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id, 
+                        accion=accion, profundidad=nodo_actual.profundidad+1, 
+                        costo= nodo_actual.costo+1,heuristica=0, valor=0, mapa=nuevo_mapa_cadena)
+                    
                     if estrategia=='BFS' or estrategia=='UC':
-                        nuevo_nodo = Nodo(
-                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=nodo_actual.costo + 1.00, mapa=nuevo_mapa_cadena
-                        )
+                        nuevo_nodo.valor=nuevo_nodo.costo
 
                     elif estrategia=='DFS':
-                        prof=nodo_actual.profundidad+1
-                        nuevo_nodo = Nodo(
-                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=(1.00/(prof+1.00)), mapa=nuevo_mapa_cadena
-                        )
+                        nuevo_nodo.valor=(1.00/(nuevo_nodo.profundidad+1.00))
                     
-                    elif estrategia == 'GREEDY':
+                    elif estrategia == 'GREEDY' or estrategia == 'A*':
                         filas, columnas, paredes, objetivos, jugador1, cajas = interpretacion(nuevo_mapa_cadena)
                         heu=Hmanhattan(cajas, objetivos)
-                        nuevo_nodo = Nodo(
-                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=heu, mapa=nuevo_mapa_cadena
-                        )
-                    elif estrategia == 'A*':
-                        filas, columnas, paredes, objetivos, jugador1, cajas = interpretacion(nuevo_mapa_cadena)
-                        heu=Hmanhattan(cajas, objetivos)
-                        cos=nodo_actual.costo+1
-                        val=cos+heu
-                        nuevo_nodo = Nodo(
-                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
-                            accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=val, mapa=nuevo_mapa_cadena
-                        )
+
+                        if estrategia == 'GREEDY':
+                            nuevo_nodo.heuristica=heu
+                            nuevo_nodo.valor=heu
+
+                        elif estrategia == 'A*':
+                            cos=nuevo_nodo.costo
+                            nuevo_nodo.heuristica=heu
+                            nuevo_nodo.valor=cos+heu
+
                     nodos_generados[id] = nuevo_nodo    
                     heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))    
         
@@ -569,6 +565,23 @@ def construir_camino(nodo, nodos_generados):
         camino.append((nodo.node_id,nodo.state_id,nodo.parent_id,nodo.accion,nodo.profundidad,nodo.costo,nodo.heuristica,nodo.valor))
 
     return camino  
+
+#/*********************************************************************
+#*
+#* Nombre del método: Hmanhattan
+#*
+#* Descripción del método: 
+#* Este método calcula la heurística para las dos nuevas estrategias que aparecen 
+#* en la tarea 4. La calcula mediante la operación dada en el campus.
+#*
+#* Argumentos de entrada: 
+#* - cajas: Las cajas del nivel
+#* - objetivos: Los objetivos del nivel
+#*
+#* Valor de retorno: 
+#* - Heurítica del estado
+#*
+#**********************************************************************/
 
 def Hmanhattan(cajas, objetivos):
     distancia_total = 0
