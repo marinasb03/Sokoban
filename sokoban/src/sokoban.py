@@ -373,7 +373,7 @@ def representacion_estados(cadena, mapa):
     for suc in lista_sucesores:
         print(f'        [{suc[0]},{suc[1]},{suc[2]}]')
 
-# TAREA 3
+# TAREA 3 (BFS, DFS Y UC) Y TAREA4 (A* Y GREEDY)
 #/********************************************************************* 
 #*
 #* Nombre de la clase: Nodo
@@ -464,18 +464,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
 
     nodos_generados[id] = nodo_inicial
 
-    if estrategia == "BFS":
-        frontera = [(nodo_inicial.profundidad, nodo_inicial.node_id, nodo_inicial)]
-    elif estrategia == "DFS":
-        frontera = [(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
-    elif estrategia == "UC":
-        frontera = [(nodo_inicial.costo, nodo_inicial.node_id, nodo_inicial)]
-    elif estrategia == "GREEDY":
-        frontera = [(nodo_inicial.heuristica, nodo_inicial.node_id, nodo_inicial)]
-    elif estrategia == "A*":
-        frontera= [(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
-    else:
-        raise ValueError("Estrategia no soportada")
+    frontera=[(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
     
     visitados = set()
 
@@ -525,7 +514,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                         )
                     
                     elif estrategia == 'GREEDY':
-                        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nodo_actual.mapa)
+                        filas, columnas, paredes, objetivos, jugador1, cajas = interpretacion(nuevo_mapa_cadena)
                         heu=Hmanhattan(cajas, objetivos)
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
@@ -533,23 +522,17 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                             costo=nodo_actual.costo + 1.00, heuristica=heu, valor=heu, mapa=nuevo_mapa_cadena
                         )
                     elif estrategia == 'A*':
-                        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nodo_actual.mapa)
+                        filas, columnas, paredes, objetivos, jugador1, cajas = interpretacion(nuevo_mapa_cadena)
                         heu=Hmanhattan(cajas, objetivos)
                         cos=nodo_actual.costo+1
+                        val=cos+heu
                         nuevo_nodo = Nodo(
                             node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
-                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=(heu + cos), mapa=nuevo_mapa_cadena
+                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=val, mapa=nuevo_mapa_cadena
                         )
-
-                    nodos_generados[id] = nuevo_nodo        
-                    if estrategia == 'BFS':
-                        frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
-                    elif estrategia == 'DFS' or estrategia == 'A*' or estrategia == 'GREEDY':
-#                        if nuevo_nodo.profundidad<prof_max:  
-                        heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))
-                    elif estrategia == 'UC':
-                        heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
+                    nodos_generados[id] = nuevo_nodo    
+                    heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))    
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
     return
@@ -576,7 +559,6 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
 def construir_camino(nodo, nodos_generados):
     camino = []
     nodos_en_camino = [] 
-    
     while nodo is not None:
         nodos_en_camino.append(nodo)  
         nodo = nodos_generados.get(nodo.parent_id)
