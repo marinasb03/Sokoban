@@ -456,9 +456,12 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
     nodos_generados = {}
     if estrategia=='BFS' or estrategia=='UC':
         nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=0.00, mapa=nivel)
-    else:
+    elif estrategia=='DFS':
         nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=0.00, valor=1.00, mapa=nivel)
- 
+    else:
+        heuristicaM=Hmanhattan(cajas,objetivos)
+        nodo_inicial = Nodo(node_id=id, state_id=id_estado, parent_id=None, accion='NOTHING', profundidad=0, costo=0.00, heuristica=heuristicaM, valor=heuristicaM, mapa=nivel)
+
     nodos_generados[id] = nodo_inicial
 
     if estrategia == "BFS":
@@ -467,18 +470,17 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
         frontera = [(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
     elif estrategia == "UC":
         frontera = [(nodo_inicial.costo, nodo_inicial.node_id, nodo_inicial)]
+    elif estrategia == "GREEDY":
+        frontera = [(nodo_inicial.heuristica, nodo_inicial.node_id, nodo_inicial)]
+    elif estrategia == "A*":
+        frontera= [(nodo_inicial.valor, nodo_inicial.node_id, nodo_inicial)]
     else:
         raise ValueError("Estrategia no soportada")
     
     visitados = set()
 
     while frontera:
-        if estrategia == "BFS":
-            _, _, nodo_actual = frontera.pop(0)
-        elif estrategia == "DFS":
-            _, _, nodo_actual = heapq.heappop(frontera)
-        elif estrategia == "UC":
-            _, _, nodo_actual = heapq.heappop(frontera)
+        _, _, nodo_actual = heapq.heappop(frontera)
         
         if es_estado_objetivo(nodo_actual.mapa):
         
@@ -493,7 +495,7 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                 print(f"{node_id},{state_id},{parent_id},{accion},{profundidad},{costo_decimal},{heuristica_decimal},{valor_decimal}")
             return
         
-        if  nodo_actual.profundidad <= prof_max and nodo_actual.state_id not in visitados:
+        if  nodo_actual.profundidad < prof_max and nodo_actual.state_id not in visitados:
             visitados.add(nodo_actual.state_id)
             
             for accion in ['u', 'U', 'r', 'R', 'd', 'D', 'l', 'L']:
@@ -521,14 +523,32 @@ def AlgoritmoBusqueda(nivel, estrategia, prof_max):
                             accion=accion, profundidad=nodo_actual.profundidad + 1,
                             costo=nodo_actual.costo + 1.00, heuristica=0.00, valor=(1.00/(prof+1.00)), mapa=nuevo_mapa_cadena
                         )
+                    
+                    elif estrategia == 'GREEDY':
+                        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nodo_actual.mapa)
+                        heu=Hmanhattan(cajas, objetivos)
+                        nuevo_nodo = Nodo(
+                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
+                            accion=accion, profundidad=nodo_actual.profundidad + 1,
+                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=heu, mapa=nuevo_mapa_cadena
+                        )
+                    elif estrategia == 'A*':
+                        filas, columnas, paredes, objetivos, jugador, cajas = interpretacion(nodo_actual.mapa)
+                        heu=Hmanhattan(cajas, objetivos)
+                        cos=nodo_actual.costo+1
+                        nuevo_nodo = Nodo(
+                            node_id=id, state_id=nuevo_id, parent_id=nodo_actual.node_id,
+                            accion=accion, profundidad=nodo_actual.profundidad + 1,
+                            costo=nodo_actual.costo + 1.00, heuristica=heu, valor=(heu + cos), mapa=nuevo_mapa_cadena
+                        )
 
                     nodos_generados[id] = nuevo_nodo        
-                    if estrategia == "BFS":
+                    if estrategia == 'BFS':
                         frontera.append((nuevo_nodo.profundidad, nuevo_nodo.node_id, nuevo_nodo))
-                    elif estrategia == "DFS":
-                        if nuevo_nodo.profundidad<prof_max:  
-                            heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))
-                    elif estrategia == "UC":
+                    elif estrategia == 'DFS' or estrategia == 'A*' or estrategia == 'GREEDY':
+#                        if nuevo_nodo.profundidad<prof_max:  
+                        heapq.heappush(frontera, (nuevo_nodo.valor, nuevo_nodo.node_id, nuevo_nodo))
+                    elif estrategia == 'UC':
                         heapq.heappush(frontera, (nuevo_nodo.costo, nuevo_nodo.node_id, nuevo_nodo))
         
     print("No se encontró solución dentro de los límites de profundidad especificados.")
@@ -567,6 +587,13 @@ def construir_camino(nodo, nodos_generados):
         camino.append((nodo.node_id,nodo.state_id,nodo.parent_id,nodo.accion,nodo.profundidad,nodo.costo,nodo.heuristica,nodo.valor))
 
     return camino  
+
+def Hmanhattan(cajas, objetivos):
+    distancia_total = 0
+    for caja in cajas:
+        distancia_minima = min(abs(caja[0] - objetivo[0]) + abs(caja[1] - objetivo[1]) for objetivo in objetivos)
+        distancia_total += distancia_minima
+    return distancia_total
 
 #/*********************************************************************
 #*
